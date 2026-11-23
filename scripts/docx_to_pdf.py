@@ -66,6 +66,9 @@ def convertir(docx, pdf):
                 indices.getByIndex(i).update()
         url = uno.systemPathToFileUrl(os.path.abspath(pdf))
         documento.storeToURL(url, (_propiedad("FilterName", "writer_pdf_Export"),))
+        # se guarda también el docx ya con los índices llenos
+        destino_docx = uno.systemPathToFileUrl(os.path.abspath(docx))
+        documento.storeToURL(destino_docx, (_propiedad("FilterName", "MS Word 2007 XML"),))
         documento.close(True)
         try:
             escritorio.terminate()
