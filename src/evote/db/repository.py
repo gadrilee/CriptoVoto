@@ -18,7 +18,7 @@ RUTA_ESQUEMA = Path(__file__).with_name("schema.sql")
 class Repository:
     """envuelve una conexión sqlite y expone operaciones con nombre"""
 
-    def __init__(self, db_path):
+    def __init__(self, db_path, crear_tablas=True):
         """abre la conexión, activa claves foráneas y crea las tablas si faltan"""
         if str(db_path) != ":memory:":
             Path(db_path).parent.mkdir(parents=True, exist_ok=True)
@@ -26,7 +26,8 @@ class Repository:
         self.conn = sqlite3.connect(str(db_path), isolation_level=None, check_same_thread=False)
         self.conn.row_factory = sqlite3.Row
         self.conn.execute("PRAGMA foreign_keys = ON")
-        self.conn.executescript(RUTA_ESQUEMA.read_text(encoding="utf-8"))
+        if crear_tablas:
+            self.conn.executescript(RUTA_ESQUEMA.read_text(encoding="utf-8"))
 
     def close(self):
         """cierra la conexión"""

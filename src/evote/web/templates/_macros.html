@@ -1,0 +1,42 @@
+{# macros reutilizables: iconos, chips de hexadecimal y stepper #}
+{% macro icon(nombre, tam=22) %}
+{%- set trazos = {
+  'lock': '<rect x="4" y="11" width="16" height="9" rx="2.5"/><path d="M8 11V8a4 4 0 0 1 8 0v3"/>',
+  'vote': '<path d="M4 13l3 7h10l3-7"/><path d="M3 13h18"/><path d="M9 4l6 6M15 4l-6 6" transform="translate(0 0)"/>',
+  'shield': '<path d="M12 3l7 3v5c0 4.5-3 8-7 10-4-2-7-5.5-7-10V6z"/><path d="M9 12l2 2 4-4"/>',
+  'calc': '<rect x="5" y="3" width="14" height="18" rx="3"/><path d="M8 7h8M8 12h2M12 12h2M16 12h0M8 16h2M12 16h2M16 16h0"/>',
+  'eye': '<path d="M2 12s3.5-7 10-7 10 7 10 7-3.5 7-10 7S2 12 2 12z"/><circle cx="12" cy="12" r="3"/>',
+  'sun': '<circle cx="12" cy="12" r="4"/><path d="M12 2v2M12 20v2M4.9 4.9l1.4 1.4M17.7 17.7l1.4 1.4M2 12h2M20 12h2M4.9 19.1l1.4-1.4M17.7 6.3l1.4-1.4"/>',
+  'moon': '<path d="M20 14.5A8 8 0 0 1 9.5 4 8.5 8.5 0 1 0 20 14.5z"/>',
+  'copy': '<rect x="9" y="9" width="11" height="11" rx="2.5"/><path d="M5 15V6a2 2 0 0 1 2-2h8"/>',
+  'check': '<path d="M5 12.5l4.5 4.5L19 7.5"/>',
+  'user': '<circle cx="12" cy="8" r="4"/><path d="M4 21c1-4 4-6 8-6s7 2 8 6"/>',
+  'flask': '<path d="M9 3h6M10 3v6l-5.5 9.5A2 2 0 0 0 6.2 21h11.6a2 2 0 0 0 1.7-2.5L14 9V3"/><path d="M7.5 15h9"/>',
+  'chain': '<path d="M10 14a4 4 0 0 0 5.7 0l3-3a4 4 0 0 0-5.7-5.7l-1 1"/><path d="M14 10a4 4 0 0 0-5.7 0l-3 3a4 4 0 0 0 5.7 5.7l1-1"/>',
+  'chart': '<path d="M4 20V10M10 20V4M16 20v-7M22 20H2"/>',
+  'key': '<circle cx="8" cy="15" r="4"/><path d="M11 12l9-9M16 7l3 3"/>',
+  'logout': '<path d="M9 4H6a2 2 0 0 0-2 2v12a2 2 0 0 0 2 2h3"/><path d="M16 8l4 4-4 4M20 12H9"/>',
+  'home': '<path d="M3 11l9-7 9 7"/><path d="M5 10v10h14V10"/>'
+} -%}
+<svg class="icono" width="{{ tam }}" height="{{ tam }}" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">{{ trazos[nombre]|safe }}</svg>
+{%- endmacro %}
+
+{% macro chip(valor, extremo=10, etiqueta=None) %}
+<span class="chip" data-full="{{ valor }}">
+  {% if etiqueta %}<span class="chip-etiqueta">{{ etiqueta }}</span>{% endif %}
+  <code class="chip-texto" data-corto="{{ valor|corto(extremo) }}" data-largo="{{ valor }}">{{ valor|corto(extremo) }}</code>
+  <button type="button" class="chip-boton" data-accion="expandir" aria-label="ver completo" title="ver completo">···</button>
+  <button type="button" class="chip-boton" data-accion="copiar" aria-label="copiar" title="copiar">{{ icon('copy', 15) }}</button>
+</span>
+{% endmacro %}
+
+{% macro stepper(pasos, actual) %}
+<ol class="stepper" aria-label="progreso">
+  {% for paso in pasos %}
+  <li class="{{ 'hecho' if loop.index0 < actual else ('actual' if loop.index0 == actual else '') }}"{% if loop.index0 == actual %} aria-current="step"{% endif %}>
+    <span class="stepper-punto">{% if loop.index0 < actual %}{{ icon('check', 14) }}{% else %}{{ loop.index }}{% endif %}</span>
+    <span class="stepper-texto">{{ paso }}</span>
+  </li>
+  {% endfor %}
+</ol>
+{% endmacro %}

@@ -1,0 +1,50 @@
+{% extends "base.html" %}
+{% from "_macros.html" import icon, chip %}
+{% block titulo %}Transparencia{% endblock %}
+{% block contenido %}
+<section class="seccion">
+  <h1>Tablón de transparencia</h1>
+  <p class="lead">{{ eleccion.name }} · {{ filas|length }} papeletas cifradas. Aquí no hay votos en claro, solo recibos y cifrados.</p>
+
+  <div class="vidrio herramientas">
+    <form method="post" action="{{ url_for('public.transparencia_verificar') }}" class="formulario-linea">
+      <input type="hidden" name="csrf_token" value="{{ csrf_token }}">
+      <label for="recibo" class="sr-solo">Recibo a buscar</label>
+      <input id="recibo" name="recibo" type="text" placeholder="Pega tu recibo para buscarlo (opcional)" value="{{ busqueda.recibo if busqueda else '' }}" spellcheck="false">
+      <button class="boton boton-primario" type="submit">{{ icon('chain', 18) }} Verificar cadena</button>
+    </form>
+    {% if estado %}
+      {% if estado.ok %}
+      <p class="alerta alerta-ok" role="status">{{ icon('check', 16) }} Cadena íntegra, {{ estado.checked }} eslabones verificados</p>
+      {% else %}
+      <p class="alerta alerta-error" role="alert">Cadena corrupta en la papeleta {{ estado.first_bad_seq }}: {{ estado.reason }}</p>
+      {% endif %}
+    {% endif %}
+    {% if busqueda %}
+      {% if busqueda.seq %}
+      <p class="alerta alerta-ok" role="status">Recibo encontrado en la posición {{ busqueda.seq }}</p>
+      {% else %}
+      <p class="alerta alerta-error" role="alert">No existe una papeleta con ese recibo</p>
+      {% endif %}
+    {% endif %}
+  </div>
+
+  <div class="vidrio tabla-envoltura">
+    <table class="tabla">
+      <thead><tr><th scope="col">#</th><th scope="col">Recibo</th><th scope="col">Eslabón de la cadena</th><th scope="col">Primera celda cifrada</th></tr></thead>
+      <tbody>
+        {% for f in filas %}
+        <tr{% if busqueda and busqueda.seq == f.seq %} class="resaltada"{% endif %}>
+          <td>{{ f.seq }}</td>
+          <td>{{ chip(f.recibo, 8) }}</td>
+          <td>{{ chip(f.eslabon, 8) }}</td>
+          <td>{{ chip(f.celdas[0], 8) }}</td>
+        </tr>
+        {% else %}
+        <tr><td colspan="4" class="muted">Todavía no hay papeletas</td></tr>
+        {% endfor %}
+      </tbody>
+    </table>
+  </div>
+</section>
+{% endblock %}

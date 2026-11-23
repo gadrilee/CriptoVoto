@@ -1,0 +1,73 @@
+{% extends "base.html" %}
+{% from "_macros.html" import icon, chip, stepper %}
+{% block titulo %}Panel de la Autoridad{% endblock %}
+{% block contenido %}
+<section class="seccion">
+  <h1>Panel de la Autoridad</h1>
+  {% if mensaje %}<p class="alerta alerta-ok" role="status" data-toast="{{ mensaje }}">{{ mensaje }}</p>{% endif %}
+  {% if error %}<p class="alerta alerta-error" role="alert" data-toast="{{ error }}">{{ error }}</p>{% endif %}
+
+  {% if not eleccion %}
+    <div class="vidrio tarjeta-centrada"><p>No hay elección. Ejecute <code>python scripts/seed_demo.py</code>.</p></div>
+  {% else %}
+  <div class="vidrio panel-estado">
+    <p class="etiqueta">{{ eleccion.name }}</p>
+    {{ stepper(['Configurada', 'Abierta', 'Cerrada', 'Escrutada'], estados.index(eleccion.state)) }}
+    <div class="metricas">
+      <div class="metrica"><span class="metrica-valor" data-contador="{{ papeletas }}">{{ papeletas }}</span><span class="muted">papeletas recibidas</span></div>
+      <div class="metrica"><span class="metrica-valor">{{ eleccion.candidates|length }}</span><span class="muted">candidatos</span></div>
+      <div class="metrica"><span class="metrica-valor">{{ eleccion.key_bits }}</span><span class="muted">bits de n</span></div>
+    </div>
+    <div class="acciones">
+      {% if eleccion.state == 'CONFIGURADA' %}
+      <form method="post" action="{{ url_for('admin.abrir') }}" data-confirm="¿Abrir la elección? Desde ese momento los votantes podrán votar.">
+        <input type="hidden" name="csrf_token" value="{{ csrf_token }}">
+        <button class="boton boton-primario" type="submit">Abrir elección</button>
+      </form>
+      {% elif eleccion.state == 'ABIERTA' %}
+      <form method="post" action="{{ url_for('admin.cerrar') }}" data-confirm="¿Cerrar la elección? No se aceptarán más papeletas y no se puede deshacer.">
+        <input type="hidden" name="csrf_token" value="{{ csrf_token }}">
+        <button class="boton boton-primario" type="submit">Cerrar elección</button>
+      </form>
+      {% elif eleccion.state == 'CERRADA' %}
+      <form method="post" action="{{ url_for('admin.escrutar') }}" data-confirm="¿Escrutar? Se cargará la clave privada solo para descifrar los totales.">
+        <input type="hidden" name="csrf_token" value="{{ csrf_token }}">
+        <button class="boton boton-primario" type="submit" data-ocupado="Contando…">{{ icon('calc', 18) }} Escrutar</button>
+      </form>
+      {% else %}
+      <a class="boton boton-primario" href="{{ url_for('public.resultados') }}">{{ icon('chart', 18) }} Ver resultados</a>
+      {% endif %}
+    </div>
+  </div>
+
+  {% if pasos %}
+  <div class="vidrio pasos-escrutinio" data-pasos>
+    <p class="etiqueta">Escrutinio paso a paso</p>
+    <ol class="pasos">
+      <li class="paso">
+        <h3>1 · Verificación de la cadena</h3>
+        <p class="{{ 'texto-ok' if pasos.cadena else 'texto-error' }}">{{ 'La cadena de hashes está íntegra' if pasos.cadena else 'La cadena está corrupta' }}</p>
+      </li>
+      <li class="paso">
+        <h3>2 · Producto cifrado por candidato</h3>
+        <p class="muted">Multiplicar las celdas de cada columna módulo n² suma los votos sin descifrar nada.</p>
+        <ul class="lista-simple">
+          {% for nombre in pasos.candidatos %}<li><strong>{{ nombre }}</strong> {{ chip(pasos.productos[loop.index0], 12) }}</li>{% endfor %}
+        </ul>
+      </li>
+      <li class="paso">
+        <h3>3 · Descifrado de los totales</h3>
+        <ul class="lista-simple">
+          {% for nombre in pasos.candidatos %}<li><strong>{{ nombre }}</strong>: <span class="total">{{ pasos.totales[loop.index0] }}</span></li>{% endfor %}
+        </ul>
+      </li>
+      <li class="paso">
+        <h3>4 · Consistencia</h3>
+        <p class="{{ 'texto-ok' if pasos.consistente else 'texto-error' }}">{{ pasos.mensaje }}</p>
+      </li>
+    </ol>
+  </div>
+  {% endif %}
+  {% endif %}
+</section>
+{% endblock %}

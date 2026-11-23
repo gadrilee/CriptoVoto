@@ -1,0 +1,71 @@
+{% from "_macros.html" import icon %}
+<!doctype html>
+<html lang="es" data-theme="dark">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="csrf-token" content="{{ csrf_token }}">
+  <title>{% block titulo %}CriptoVoto{% endblock %} · CriptoVoto</title>
+  <script src="{{ url_for('static', filename='js/theme.js') }}"></script>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=JetBrains+Mono:wght@400;500&display=swap">
+  <link rel="stylesheet" href="{{ url_for('static', filename='css/app.css') }}">
+</head>
+<body>
+  <div class="aurora" aria-hidden="true"><span></span><span></span><span></span></div>
+  <a class="saltar" href="#contenido">Saltar al contenido</a>
+
+  <header class="encabezado">
+    <div class="encabezado-interno">
+      <a class="logo-lado" href="{{ url_for('public.index') }}" aria-label="FICCT">
+        {% if logos %}<img src="{{ url_for('static', filename='img/ficct.png') }}" alt="Escudo FICCT" height="44">{% else %}<span class="logo-texto">FICCT</span>{% endif %}
+      </a>
+      <div class="encabezado-centro">
+        <a class="marca" href="{{ url_for('public.index') }}">{{ icon('shield', 20) }}<span>CriptoVoto</span></a>
+        <nav class="navegacion" aria-label="principal">
+          <a href="{{ url_for('public.index') }}">Inicio</a>
+          <a href="{{ url_for('public.transparencia') }}">Transparencia</a>
+          <a href="{{ url_for('public.resultados') }}">Resultados</a>
+          <a href="{{ url_for('lab.laboratorio') }}">Laboratorio</a>
+          {% if usuario and usuario.role == 'votante' %}<a href="{{ url_for('voter.votar') }}">Votar</a>{% endif %}
+          {% if usuario and usuario.role == 'autoridad' %}<a href="{{ url_for('admin.panel') }}">Panel</a>{% endif %}
+        </nav>
+      </div>
+      <div class="encabezado-acciones">
+        <button type="button" class="boton-icono" id="tema-boton" aria-label="alternar tema claro y oscuro" title="alternar tema">
+          <span class="solo-oscuro">{{ icon('sun', 20) }}</span><span class="solo-claro">{{ icon('moon', 20) }}</span>
+        </button>
+        {% if usuario %}
+        <details class="usuario-menu">
+          <summary class="pildora">{{ icon('user', 16) }}<span>{{ usuario.username }}</span></summary>
+          <div class="usuario-panel vidrio">
+            <p class="muted">Rol: {{ usuario.role }}</p>
+            <form method="post" action="{{ url_for('auth.logout') }}">
+              <input type="hidden" name="csrf_token" value="{{ csrf_token }}">
+              <button class="boton boton-fantasma" type="submit">{{ icon('logout', 16) }} Cerrar sesión</button>
+            </form>
+          </div>
+        </details>
+        {% else %}
+        <a class="boton boton-primario boton-chico" href="{{ url_for('auth.login') }}">Ingresar</a>
+        {% endif %}
+      </div>
+      <a class="logo-lado logo-derecha" href="{{ url_for('public.index') }}" aria-label="UAGRM">
+        {% if logos %}<img src="{{ url_for('static', filename='img/uagrm.jpeg') }}" alt="Logo UAGRM" height="40">{% else %}<span class="logo-texto">UAGRM</span>{% endif %}
+      </a>
+    </div>
+  </header>
+
+  <main id="contenido" class="contenido">
+    {% block contenido %}{% endblock %}
+  </main>
+
+  <footer class="pie">
+    <p>ELC107 Criptografía y Seguridad · Paillier para el conteo, RSA con SHA-256 para firmar · todo implementado desde cero</p>
+  </footer>
+
+  <div class="toasts" id="toasts" aria-live="polite" aria-atomic="false"></div>
+  <script src="{{ url_for('static', filename='js/app.js') }}" defer></script>
+</body>
+</html>

@@ -1,0 +1,41 @@
+{% extends "base.html" %}
+{% from "_macros.html" import icon, stepper %}
+{% block titulo %}Votar{% endblock %}
+{% block contenido %}
+<section class="seccion">
+  {{ stepper(['Elegir', 'Revisar', 'Enviar'], 3 if papeleta else 0) }}
+  <h1>Emitir mi voto</h1>
+  <p class="lead">{{ eleccion.name }}</p>
+
+  {% if papeleta %}
+  <div class="vidrio tarjeta-centrada">
+    <span class="icono-fase exito">{{ icon('check', 28) }}</span>
+    <h2>Ya votaste</h2>
+    <p class="muted">Tu papeleta cifrada ocupa la posición {{ papeleta.seq }} del tablón.</p>
+    <a class="boton boton-primario" href="{{ url_for('voter.recibo', ballot_hash=papeleta.ballot_hash) }}">{{ icon('eye', 18) }} Ver mi recibo</a>
+  </div>
+  {% elif not abierta %}
+  <div class="vidrio tarjeta-centrada">
+    <span class="icono-fase">{{ icon('lock', 28) }}</span>
+    <h2>La elección no está abierta</h2>
+    <p class="muted">Estado actual: <strong>{{ eleccion.state }}</strong>. Solo se vota cuando la Autoridad la abre.</p>
+  </div>
+  {% else %}
+  <form method="post" action="{{ url_for('voter.revisar') }}" class="formulario-voto">
+    <input type="hidden" name="csrf_token" value="{{ csrf_token }}">
+    <fieldset class="candidatos">
+      <legend class="sr-solo">Candidatos</legend>
+      {% for c in eleccion.candidates %}
+      <label class="candidato vidrio">
+        <input type="radio" name="candidato" value="{{ c.position }}" required>
+        <span class="candidato-marca">{{ icon('check', 18) }}</span>
+        <span class="candidato-nombre">{{ c.name }}</span>
+        <span class="candidato-numero">#{{ c.position + 1 }}</span>
+      </label>
+      {% endfor %}
+    </fieldset>
+    <button class="boton boton-primario" type="submit">Continuar a la revisión</button>
+  </form>
+  {% endif %}
+</section>
+{% endblock %}

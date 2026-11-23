@@ -1,0 +1,39 @@
+{% extends "base.html" %}
+{% from "_macros.html" import icon %}
+{% block titulo %}Laboratorio{% endblock %}
+{% block contenido %}
+<section class="seccion">
+  <h1>Laboratorio criptográfico</h1>
+  <p class="lead">Claves de demostración de 256 y 512 bits generadas al arrancar. No son las de ninguna elección.</p>
+
+  <div class="bento bento-lab">
+    <article class="vidrio celda" data-lab="paillier">
+      <span class="icono-fase">{{ icon('calc', 26) }}</span>
+      <h2>Homomorfismo de Paillier</h2>
+      <p class="muted">Cifra dos números, multiplica los cifrados y descifra el producto: da la suma.</p>
+      <form class="formulario" data-form="paillier">
+        <label for="num-a">Número a</label>
+        <input id="num-a" type="number" min="0" max="999999999" value="7" required>
+        <label for="num-b">Número b</label>
+        <input id="num-b" type="number" min="0" max="999999999" value="5" required>
+        <button class="boton boton-primario" type="submit" data-ocupado="Calculando…">Cifrar, multiplicar y descifrar</button>
+      </form>
+      <div class="resultado-lab" data-salida="paillier" aria-live="polite"></div>
+    </article>
+
+    <article class="vidrio celda" data-lab="rsa">
+      <span class="icono-fase">{{ icon('key', 26) }}</span>
+      <h2>Firma RSA y un bit alterado</h2>
+      <p class="muted">Firma un mensaje, voltea un solo bit y comprueba que la verificación falla.</p>
+      <form class="formulario" data-form="rsa">
+        <label for="mensaje">Mensaje</label>
+        <input id="mensaje" type="text" maxlength="200" value="voto por el candidato 2" required>
+        <label for="bit">Bit a voltear</label>
+        <input id="bit" type="number" min="0" max="1599" value="3" required>
+        <button class="boton boton-primario" type="submit" data-ocupado="Firmando…">Firmar y alterar</button>
+      </form>
+      <div class="resultado-lab" data-salida="rsa" aria-live="polite"></div>
+    </article>
+  </div>
+</section>
+{% endblock %}

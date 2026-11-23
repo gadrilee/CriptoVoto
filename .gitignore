@@ -9,3 +9,6 @@ dist/
 node_modules/
 PROYECTO2_*.zip
 docs/informe/salida/*.docx
+src/evote/web/static/img/ficct.png
+src/evote/web/static/img/uagrm.jpeg
+*.egg-info/

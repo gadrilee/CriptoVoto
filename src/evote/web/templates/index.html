@@ -1,0 +1,58 @@
+{% extends "base.html" %}
+{% from "_macros.html" import icon %}
+{% block titulo %}Inicio{% endblock %}
+{% block contenido %}
+<section class="hero">
+  <p class="etiqueta">Voto electrónico con criptografía de clave pública</p>
+  <h1>Tu voto, <span class="acento">cifrado</span>, contado sin abrirlo.</h1>
+  <p class="lead">Cada papeleta se cifra con Paillier y se firma con RSA. La urna solo guarda cifrados, el conteo multiplica los cifrados y la Autoridad descifra únicamente los totales.</p>
+  <div class="hero-acciones">
+    {% if usuario and usuario.role == 'votante' %}
+      <a class="boton boton-primario" href="{{ url_for('voter.votar') }}">{{ icon('vote', 18) }} Ir a votar</a>
+    {% elif usuario and usuario.role == 'autoridad' %}
+      <a class="boton boton-primario" href="{{ url_for('admin.panel') }}">{{ icon('key', 18) }} Panel de la Autoridad</a>
+    {% else %}
+      <a class="boton boton-primario" href="{{ url_for('auth.login') }}">{{ icon('lock', 18) }} Ingresar</a>
+    {% endif %}
+    <a class="boton boton-fantasma" href="{{ url_for('lab.laboratorio') }}">{{ icon('flask', 18) }} Probar el laboratorio</a>
+  </div>
+</section>
+
+<section class="bento" aria-label="las cuatro fases">
+  <article class="vidrio celda celda-grande">
+    <span class="icono-fase">{{ icon('key', 26) }}</span>
+    <h2>1 · Configuración</h2>
+    <p>La Autoridad crea la elección y genera el par de claves Paillier. La clave pública se publica, la privada queda guardada y solo se usa al escrutar.</p>
+  </article>
+  <article class="vidrio celda">
+    <span class="icono-fase">{{ icon('vote', 26) }}</span>
+    <h2>2 · Votación</h2>
+    <p>El dispositivo del votante cifra una celda por candidato, 1 en el elegido y 0 en el resto, y firma la papeleta.</p>
+  </article>
+  <article class="vidrio celda">
+    <span class="icono-fase">{{ icon('calc', 26) }}</span>
+    <h2>3 · Conteo</h2>
+    <p>Multiplicar cifrados suma los votos. Solo los totales se descifran, ninguna papeleta individual.</p>
+  </article>
+  <article class="vidrio celda celda-grande">
+    <span class="icono-fase">{{ icon('chain', 26) }}</span>
+    <h2>4 · Verificación</h2>
+    <p>Cada papeleta entra en una cadena de hashes pública. Cualquiera puede comprobar que nada cambió y buscar su recibo en el tablón de transparencia.</p>
+    <a class="enlace" href="{{ url_for('public.transparencia') }}">{{ icon('eye', 16) }} Ver el tablón</a>
+  </article>
+  <article class="vidrio celda celda-ancha estado-eleccion">
+    {% if eleccion %}
+      <p class="etiqueta">Elección actual</p>
+      <h2>{{ eleccion.name }}</h2>
+      <div class="pildoras">
+        <span class="pildora-estado estado-{{ eleccion.state|lower }}">{{ eleccion.state }}</span>
+        <span class="muted">{{ eleccion.candidates|length }} candidatos · claves de {{ eleccion.key_bits }} bits</span>
+      </div>
+    {% else %}
+      <p class="etiqueta">Sin elección</p>
+      <h2>Aún no hay una elección creada</h2>
+      <p class="muted">Ejecute <code>python scripts/seed_demo.py</code> para crear una de demostración.</p>
+    {% endif %}
+  </article>
+</section>
+{% endblock %}

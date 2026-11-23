@@ -1,0 +1,51 @@
+{% extends "base.html" %}
+{% from "_macros.html" import icon, chip, stepper %}
+{% block titulo %}Recibo{% endblock %}
+{% block contenido %}
+<section class="seccion">
+  {{ stepper(['Elegir', 'Revisar', 'Enviar'], 3) }}
+  <h1>{{ icon('check', 28) }} Voto recibido</h1>
+  <p class="lead">Guarda tu recibo, con él puedes comprobar en el tablón de transparencia que tu papeleta cifrada está en la cadena.</p>
+
+  <div class="bento bento-recibo">
+    <article class="vidrio celda celda-ancha">
+      <p class="etiqueta">Recibo</p>
+      {{ chip(recibo.ballot_hash, 14) }}
+      <p class="muted">Posición <strong>{{ recibo.seq }}</strong> en la cadena · eslabón {{ chip(recibo.chain_hash, 8) }}</p>
+      <a class="enlace" href="{{ url_for('public.transparencia') }}">{{ icon('chain', 16) }} Buscarlo en el tablón</a>
+    </article>
+
+    {% if trace %}
+    <article class="vidrio celda celda-ancha inspector" data-inspector>
+      <p class="etiqueta">Inspector criptográfico</p>
+      <p class="muted">Esto solo se muestra ahora. Nunca se guarda en el servidor, lo único que queda es el recibo.</p>
+
+      <h3>1 · Vector en claro</h3>
+      <p class="vector">[ {% for v in trace.vector %}<span class="vector-valor {{ 'uno' if v == 1 else '' }}">{{ v }}</span>{% if not loop.last %}, {% endif %}{% endfor %} ]</p>
+
+      <h3>2 · Celdas cifradas con Paillier</h3>
+      <ol class="celdas">
+        {% for celda in trace.cells %}
+        <li>
+          <span class="celda-candidato">{{ candidatos[loop.index0].name }}</span>
+          <span class="sellado" data-sellado="{{ trace.vector[loop.index0] }}">{{ trace.vector[loop.index0] }}</span>
+          {{ chip(celda, 12) }}
+          <span class="muted">r = <code>{{ trace.r[loop.index0] }}</code></span>
+        </li>
+        {% endfor %}
+      </ol>
+
+      <h3>3 · Hash SHA-256 de la papeleta</h3>
+      {{ chip(trace.hash, 16) }}
+
+      <h3>4 · Firma RSA PKCS#1 v1.5</h3>
+      {{ chip(trace.signature, 16) }}
+    </article>
+    {% else %}
+    <article class="vidrio celda celda-ancha">
+      <p class="muted">El inspector criptográfico solo está disponible justo después de votar.</p>
+    </article>
+    {% endif %}
+  </div>
+</section>
+{% endblock %}

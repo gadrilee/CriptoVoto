@@ -1,0 +1,35 @@
+{% extends "base.html" %}
+{% from "_macros.html" import icon, chip %}
+{% block titulo %}Resultados{% endblock %}
+{% block contenido %}
+<section class="seccion">
+  <h1>Resultados</h1>
+  <p class="lead">{{ eleccion.name }}</p>
+  {% if not resultado %}
+  <div class="vidrio tarjeta-centrada">
+    <span class="icono-fase">{{ icon('lock', 28) }}</span>
+    <h2>Aún no hay resultados</h2>
+    <p class="muted">La elección está <strong>{{ eleccion.state }}</strong>. Los resultados se publican cuando la Autoridad escruta.</p>
+  </div>
+  {% else %}
+  <div class="vidrio barras">
+    {% for f in filas %}
+    <div class="barra-fila">
+      <div class="barra-cabecera"><strong>{{ f.nombre }}</strong><span>{{ f.votos }} votos · {{ f.porcentaje }}%</span></div>
+      <div class="barra-pista"><div class="barra-relleno" style="--pct: {{ f.porcentaje }}" data-pct="{{ f.porcentaje }}"></div></div>
+      <div class="barra-producto"><span class="muted">producto cifrado</span> {{ chip(f.producto, 10) }}</div>
+    </div>
+    {% endfor %}
+  </div>
+
+  <div class="vidrio verificacion">
+    <p class="etiqueta">Verificación</p>
+    <ul class="lista-verificacion">
+      <li class="{{ 'ok' if estado.ok else 'mal' }}">{{ icon('chain', 18) }} Cadena de papeletas {{ 'íntegra' if estado.ok else 'corrupta' }} ({{ estado.checked }} eslabones)</li>
+      <li class="{{ 'ok' if resultado.consistent else 'mal' }}">{{ icon('calc', 18) }} Suma de totales {{ resultado.totals|sum }} {{ '=' if resultado.totals|sum == papeletas else '≠' }} {{ papeletas }} papeletas</li>
+    </ul>
+    {% if not resultado.consistent %}<p class="alerta alerta-error">Posible papeleta inválida: el sistema no puede decir cuál, esta es una limitación conocida por la falta de una prueba de rango.</p>{% endif %}
+  </div>
+  {% endif %}
+</section>
+{% endblock %}

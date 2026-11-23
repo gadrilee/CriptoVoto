@@ -1,0 +1,24 @@
+{% extends "base.html" %}
+{% from "_macros.html" import icon, stepper %}
+{% block titulo %}Revisar voto{% endblock %}
+{% block contenido %}
+<section class="seccion">
+  {{ stepper(['Elegir', 'Revisar', 'Enviar'], 1) }}
+  <h1>Revisa antes de enviar</h1>
+  {% if error %}<p class="alerta alerta-error" role="alert">{{ error }}</p>{% endif %}
+  <div class="vidrio tarjeta-revision">
+    <p class="muted">Estás votando por</p>
+    <p class="candidato-grande">{{ candidato.name }}</p>
+    <p>El voto se <strong>cifrará en tu dispositivo</strong> con la clave pública Paillier de la elección, se firmará con tu clave RSA y solo entonces viajará a la urna. Nadie podrá ver tu elección.</p>
+    <p class="muted">Se generarán {{ eleccion.candidates|length }} celdas cifradas, una por candidato: un 1 cifrado en tu elección y ceros cifrados en el resto.</p>
+    <div class="acciones">
+      <form method="post" action="{{ url_for('voter.enviar') }}">
+        <input type="hidden" name="csrf_token" value="{{ csrf_token }}">
+        <input type="hidden" name="candidato" value="{{ indice }}">
+        <button class="boton boton-primario" type="submit" data-ocupado="Cifrando…">{{ icon('lock', 18) }} Cifrar y enviar</button>
+      </form>
+      <a class="boton boton-fantasma" href="{{ url_for('voter.votar') }}">Cambiar elección</a>
+    </div>
+  </div>
+</section>
+{% endblock %}
