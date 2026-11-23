@@ -12,3 +12,6 @@ docs/informe/salida/*.docx
 src/evote/web/static/img/ficct.png
 src/evote/web/static/img/uagrm.jpeg
 *.egg-info/
+docs/informe/salida/*.pdf
+docs/informe/salida/*.xml
+docs/informe/salida/ecuaciones/

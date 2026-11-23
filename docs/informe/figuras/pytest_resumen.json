@@ -1,0 +1,45 @@
+{
+  "archivos": {
+    "test_attacks": {
+      "pruebas": 12,
+      "fallos": 0
+    },
+    "test_core_flow": {
+      "pruebas": 12,
+      "fallos": 0
+    },
+    "test_hmac_kdf": {
+      "pruebas": 7,
+      "fallos": 0
+    },
+    "test_lab": {
+      "pruebas": 6,
+      "fallos": 0
+    },
+    "test_math_utils": {
+      "pruebas": 7,
+      "fallos": 0
+    },
+    "test_paillier": {
+      "pruebas": 14,
+      "fallos": 0
+    },
+    "test_primes": {
+      "pruebas": 8,
+      "fallos": 0
+    },
+    "test_rsa": {
+      "pruebas": 9,
+      "fallos": 0
+    },
+    "test_sha256": {
+      "pruebas": 7,
+      "fallos": 0
+    },
+    "test_web": {
+      "pruebas": 12,
+      "fallos": 0
+    }
+  },
+  "tiempo": 24.172
+}

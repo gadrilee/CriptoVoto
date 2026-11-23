@@ -1,6 +1,6 @@
 """pruebas de hmac, pbkdf2 y comparación en tiempo constante
 
-qué hace: verifica los vectores de rfc 4231 y rfc 6070 y compara contra hmac y hashlib
+qué hace: verifica los vectores de rfc 4231 y vectores conocidos de pbkdf2 y compara contra hmac y hashlib
 matemática: ninguna nueva, solo comprobación de resultados
 cómo se prueba: vectores oficiales más validación cruzada con la librería estándar
 qué decir en la defensa: una clave de más de 64 bytes se hashea primero, por eso se prueba con claves largas

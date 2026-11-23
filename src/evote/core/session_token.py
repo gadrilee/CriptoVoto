@@ -7,6 +7,7 @@ qué decir en la defensa: sin el secreto nadie puede fabricar ni modificar un to
 """
 import base64
 import json
+import os
 import secrets
 import time
 
@@ -29,10 +30,15 @@ def get_secret(config):
     if config.secret:
         return config.secret.encode()
     ruta = config.data_dir / ".secret"
-    if not ruta.exists():
-        config.data_dir.mkdir(parents=True, exist_ok=True)
-        ruta.write_text(secrets.token_hex(32))
-        restrict_permissions(ruta)
+    config.data_dir.mkdir(parents=True, exist_ok=True)
+    try:
+        # creación exclusiva, si dos procesos arrancan a la vez solo uno escribe el secreto
+        descriptor = os.open(str(ruta), os.O_CREAT | os.O_EXCL | os.O_WRONLY, 0o600)
+        with os.fdopen(descriptor, "w") as archivo:
+            archivo.write(secrets.token_hex(32))
+    except FileExistsError:
+        pass
+    restrict_permissions(ruta)
     return ruta.read_text().strip().encode()
 
 
