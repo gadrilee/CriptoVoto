@@ -1,0 +1,11 @@
+data/
+.env
+*.db
+__pycache__/
+.venv/
+dist/
+.pytest_cache/
+*.pyc
+node_modules/
+PROYECTO2_*.zip
+docs/informe/salida/*.docx

@@ -1,0 +1,17 @@
+{
+  "grupo": "XX",
+  "titulo": "Plataforma de votación electrónica con cifrado homomórfico de Paillier y firmas RSA",
+  "asignatura": "ELC107 Criptografía y Seguridad",
+  "asignatura_nombre": "Criptografía y Seguridad",
+  "asignatura_codigo": "ELC107",
+  "universidad": "Universidad Autónoma Gabriel René Moreno",
+  "facultad": "Facultad de Ingeniería y Ciencias de la Computación y Telecomunicaciones",
+  "carrera": "[Completar carrera]",
+  "docente": "[Completar docente]",
+  "integrantes": [
+    {"nombre": "[Completar]", "registro": "[Completar]"},
+    {"nombre": "[Completar]", "registro": "[Completar]"}
+  ],
+  "lugar": "Santa Cruz de la Sierra, Gestión 2-2026",
+  "fecha": "23 de noviembre de 2026"
+}
