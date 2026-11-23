@@ -1,0 +1,27 @@
+# unidad de systemd para correr gunicorn sin docker
+# instalación:
+#   sudo useradd --system --home /opt/criptovoto evote
+#   sudo cp -r . /opt/criptovoto && cd /opt/criptovoto
+#   sudo python3 -m venv .venv && sudo .venv/bin/pip install flask gunicorn
+#   sudo cp .env.example .env y editarlo
+#   sudo chown -R evote:evote /opt/criptovoto
+#   sudo cp deploy/evote.service /etc/systemd/system/ && sudo systemctl enable --now evote
+[Unit]
+Description=CriptoVoto, plataforma de votacion electronica
+After=network.target
+
+[Service]
+Type=simple
+User=evote
+Group=evote
+WorkingDirectory=/opt/criptovoto
+EnvironmentFile=/opt/criptovoto/.env
+Environment=PYTHONPATH=/opt/criptovoto/src
+ExecStart=/opt/criptovoto/.venv/bin/gunicorn -w 2 -b 127.0.0.1:8000 "evote.web.app:create_app()"
+Restart=on-failure
+RestartSec=3
+NoNewPrivileges=true
+PrivateTmp=true
+
+[Install]
+WantedBy=multi-user.target

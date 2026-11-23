@@ -1,0 +1,31 @@
+# criptovoto con un volumen persistente para la base de datos y las claves privadas
+name: criptovoto
+
+services:
+  evote:
+    build: .
+    image: criptovoto:latest
+    container_name: criptovoto
+    restart: unless-stopped
+    ports:
+      # solo en 127.0.0.1, el proxy inverso publica el servicio, para exponerlo directo use 0.0.0.0
+      - "${EVOTE_BIND:-127.0.0.1}:${EVOTE_PUBLIC_PORT:-8000}:8000"
+    environment:
+      EVOTE_KEY_BITS: ${EVOTE_KEY_BITS:-1024}
+      EVOTE_RSA_BITS: ${EVOTE_RSA_BITS:-1024}
+      EVOTE_PBKDF2_ITERATIONS: ${EVOTE_PBKDF2_ITERATIONS:-3000}
+      EVOTE_SECRET: ${EVOTE_SECRET:-}
+      EVOTE_COOKIE_SECURE: ${EVOTE_COOKIE_SECURE:-0}
+      EVOTE_BEHIND_PROXY: ${EVOTE_BEHIND_PROXY:-0}
+      EVOTE_AUTOSEED: ${EVOTE_AUTOSEED:-0}
+    volumes:
+      - evote_data:/app/data
+    healthcheck:
+      test: ["CMD", "python", "-c", "import urllib.request, sys; sys.exit(0 if urllib.request.urlopen('http://127.0.0.1:8000/salud', timeout=4).status == 200 else 1)"]
+      interval: 30s
+      timeout: 5s
+      start_period: 120s
+      retries: 3
+
+volumes:
+  evote_data:
