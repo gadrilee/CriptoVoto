@@ -154,9 +154,6 @@ flowchart LR
 
 - [Arquitectura](docs/ARQUITECTURA.md)
 - [Manual de despliegue](MANUAL_DESPLIEGUE.md)
-- [Decisiones técnicas](docs/DECISIONES.md)
-- [Plan por fases](docs/PLAN.md)
-- [Reparto del trabajo](docs/REPARTO.md)
 
 ## Reglas del proyecto
 
@@ -164,4 +161,3 @@ En `src/` no se usan `pow` con tres argumentos, `hashlib`, `hmac`, `random`, `cr
 
 ## Limitaciones
 
-Sin prueba de rango, con la Autoridad como punto único de confianza y con una urna que conoce quién envió cada papeleta cifrada. Se detallan en el informe y en `docs/DECISIONES.md`. Es un proyecto académico, no un sistema electoral certificado.
