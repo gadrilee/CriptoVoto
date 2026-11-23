@@ -52,8 +52,11 @@ def requires_role(rol):
     """decorador, sin sesión redirige al login y con otro rol responde 403"""
 
     def decorador(vista):
+        """envuelve la vista con la comprobación de rol"""
+
         @wraps(vista)
         def envoltura(*args, **kwargs):
+            """redirige sin sesión, responde 403 con otro rol y si no ejecuta la vista"""
             if g.user is None:
                 return redirect(url_for("auth.login", siguiente=request.path))
             if g.user.role != rol:

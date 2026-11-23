@@ -97,7 +97,7 @@ def decrypt(sk, c):
         raise ValueError("cifrado fuera de rango")
     # u = c^lam mod n^2 es igual a 1 + m*lam*n
     u = mod_pow(c, sk.lam, n2)
-    # L(u) = (u - 1) / n da m*lam mod n, y mu cancela lam
+    # la función l de u es (u - 1) / n, da m*lam mod n, y mu cancela lam
     return (u - 1) // n * sk.mu % n
 
 

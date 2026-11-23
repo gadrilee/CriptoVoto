@@ -163,7 +163,7 @@ class Repository:
         return fila["total"]
 
     def has_voted(self, election_id, user_id):
-        """True si el usuario ya tiene papeleta en esa elección"""
+        """verdadero si el usuario ya tiene papeleta en esa elección"""
         fila = self.conn.execute(
             "SELECT 1 FROM ballots WHERE election_id = ? AND user_id = ?", (election_id, user_id)
         ).fetchone()

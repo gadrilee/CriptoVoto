@@ -32,6 +32,10 @@
       "pruebas": 9,
       "fallos": 0
     },
+    "test_rules": {
+      "pruebas": 304,
+      "fallos": 0
+    },
     "test_sha256": {
       "pruebas": 7,
       "fallos": 0
@@ -41,5 +45,5 @@
       "fallos": 0
     }
   },
-  "tiempo": 24.172
+  "tiempo": 20.788
 }

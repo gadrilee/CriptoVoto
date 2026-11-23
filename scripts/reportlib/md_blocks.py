@@ -67,7 +67,7 @@ def _leer_lista(lineas, i, patron, tipo):
 
 
 def _es_inicio_especial(linea):
-    """True si la línea empieza algo que no es parte de un párrafo"""
+    """verdadero si la línea empieza algo que no es parte de un párrafo"""
     texto = linea.strip()
     return (
         not texto

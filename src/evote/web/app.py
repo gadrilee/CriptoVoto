@@ -24,6 +24,7 @@ def _registrar_manejadores_de_error(app):
     titulos = {400: "Petición inválida", 403: "Acceso denegado", 404: "No encontrado", 500: "Error interno"}
 
     def mostrar(error):
+        """dibuja la página de error con su código http"""
         codigo = getattr(error, "code", 500)
         detalle = getattr(error, "description", "") if codigo != 500 else "algo salió mal en el servidor"
         return render_template("error.html", codigo=codigo, titulo=titulos.get(codigo, "Error"), detalle=detalle), codigo
@@ -40,10 +41,8 @@ def _acortar_en_medio(texto, extremo=10):
     return texto[:extremo] + "…" + texto[-extremo:]
 
 
-def create_app(config=None):
-    """arma la aplicación con la configuración recibida o la del entorno"""
-    config = config or load_config()
-    app = Flask(__name__, template_folder=str(CARPETA_WEB / "templates"), static_folder=str(CARPETA_WEB / "static"))
+def _configurar(app, config):
+    """guarda en app.config la configuración, el secreto y las claves del laboratorio, y activa el proxy si se pide"""
     app.config["EVOTE"] = config
     app.config["EVOTE_SECRET"] = session_token.get_secret(config)
     app.config["EVOTE_COOKIE_SECURE"] = os.environ.get("EVOTE_COOKIE_SECURE", "0") == "1"
@@ -52,9 +51,10 @@ def create_app(config=None):
         from werkzeug.middleware.proxy_fix import ProxyFix
 
         app.wsgi_app = ProxyFix(app.wsgi_app, x_for=1, x_proto=1, x_host=1)
-    # se crean las tablas una sola vez, y los logos se copian si faltan
-    Repository(config.db_path).close()
-    demo_data.copy_logos(CARPETA_WEB / "static" / "img")
+
+
+def _registrar_ciclo_de_peticion(app, config):
+    """conecta la base de datos y la sesión a cada petición y la cierra al terminar"""
 
     @app.before_request
     def antes_de_cada_peticion():
@@ -80,6 +80,16 @@ def create_app(config=None):
             "logos": (static_img / "ficct.png").exists() and (static_img / "uagrm.jpeg").exists(),
         }
 
+
+def create_app(config=None):
+    """arma la aplicación con la configuración recibida o la del entorno"""
+    config = config or load_config()
+    app = Flask(__name__, template_folder=str(CARPETA_WEB / "templates"), static_folder=str(CARPETA_WEB / "static"))
+    _configurar(app, config)
+    # se crean las tablas una sola vez, y los logos se copian si faltan
+    Repository(config.db_path).close()
+    demo_data.copy_logos(CARPETA_WEB / "static" / "img")
+    _registrar_ciclo_de_peticion(app, config)
     app.add_template_filter(_acortar_en_medio, "corto")
     app.after_request(security.agregar_cabeceras)
     for modulo in (public, auth, voter, admin, lab_controller):
