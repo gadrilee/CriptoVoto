@@ -57,7 +57,7 @@ def keygen(bits=1024):
         return PublicKey(n), PrivateKey(lam, mu, n)
 
 
-def _aleatorio_coprimo(n):
+def aleatorio_coprimo(n):
     """elige r en [1, n) con mcd de r y n igual a 1, con entropía del sistema"""
     while True:
         r = secrets.randbelow(n - 1) + 1
@@ -72,7 +72,7 @@ def encrypt(pk, m, r=None):
         raise ValueError("el mensaje debe cumplir 0 <= m < n")
     # r solo se pasa explícitamente en tests deterministas
     if r is None:
-        r = _aleatorio_coprimo(pk.n)
+        r = aleatorio_coprimo(pk.n)
     elif not 1 <= r < pk.n or gcd(r, pk.n) != 1:
         raise ValueError("r debe estar en [1, n) y ser coprimo con n")
     n2 = pk.n2
