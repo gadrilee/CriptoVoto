@@ -15,7 +15,7 @@ RAIZ = Path(__file__).resolve().parents[1]
 INCLUIR = [
     "src", "tests", "scripts", "docs", "Resources", "deploy",
     "Dockerfile", "docker-compose.yml", ".env.example", ".dockerignore", ".gitignore", "pytest.ini", "pyproject.toml",
-    ".cursor", "README.md", "MANUAL_DESPLIEGUE.md", "MANUAL_DESPLIEGUE.pdf", "requirements.txt",
+    "README.md", "MANUAL_DESPLIEGUE.md", "MANUAL_DESPLIEGUE.pdf", "requirements.txt",
 ]
 PARTES_EXCLUIDAS = {"data", ".git", ".venv", "__pycache__", "node_modules", "dist", ".pytest_cache", "ecuaciones"}
 SUFIJOS_EXCLUIDOS = (".db", ".pyc", ".xml", ".docx", ".zip")

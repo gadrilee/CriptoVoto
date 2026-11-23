@@ -156,7 +156,6 @@ flowchart LR
 - [Manual de despliegue](MANUAL_DESPLIEGUE.md)
 - [Decisiones técnicas](docs/DECISIONES.md)
 - [Plan por fases](docs/PLAN.md)
-- [Guion del video](docs/GUION_VIDEO.md) y [guion de defensa](docs/GUION_DEFENSA.md)
 - [Reparto del trabajo](docs/REPARTO.md)
 
 ## Reglas del proyecto

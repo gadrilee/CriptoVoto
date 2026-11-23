@@ -180,8 +180,11 @@ def test_gitignore_protege_datos_y_secretos():
 
 
 def test_regla_de_cursor_es_corta():
-    """la regla de cursor existe, es permanente y tiene menos de 40 líneas de cuerpo"""
-    texto = (RAIZ / ".cursor" / "rules" / "evote.mdc").read_text(encoding="utf-8")
+    """la regla local existe, es permanente y tiene menos de 40 líneas de cuerpo"""
+    ruta = RAIZ / ".cursor" / "rules" / "evote.mdc"
+    if not ruta.exists():
+        pytest.skip("la regla local no se versiona")
+    texto = ruta.read_text(encoding="utf-8")
     assert "alwaysApply: true" in texto
     assert len(texto.split("\n")) < 40
 

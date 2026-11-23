@@ -15,3 +15,8 @@ src/evote/web/static/img/uagrm.jpeg
 docs/informe/salida/*.pdf
 docs/informe/salida/*.xml
 docs/informe/salida/ecuaciones/
+.cursor/
+PROMPT_CURSOR_CriptoVoto.md
+docs/GUION_VIDEO.md
+docs/GUION_DEFENSA.md
+*.docx

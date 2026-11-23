@@ -1,16 +1,34 @@
 {
-  "grupo": "XX",
+  "grupo": "7",
   "titulo": "Plataforma de votación electrónica con cifrado homomórfico de Paillier y firmas RSA",
   "asignatura": "ELC107 Criptografía y Seguridad",
   "asignatura_nombre": "Criptografía y Seguridad",
   "asignatura_codigo": "ELC107",
   "universidad": "Universidad Autónoma Gabriel René Moreno",
   "facultad": "Facultad de Ingeniería y Ciencias de la Computación y Telecomunicaciones",
-  "carrera": "[Completar carrera]",
-  "docente": "[Completar docente]",
+  "carrera": "Ingeniería Informática",
+  "docente": "Ing. Shirley E. Peréz Delgadillo",
   "integrantes": [
-    {"nombre": "[Completar]", "registro": "[Completar]"},
-    {"nombre": "[Completar]", "registro": "[Completar]"}
+    {
+      "nombre": "Mamani Sandoval Gabriel",
+      "registro": "224071572"
+    },
+    {
+      "nombre": "Ovando Jerez Diogenes Blass",
+      "registro": "222009292"
+    },
+    {
+      "nombre": "Alba Copa Jorge Adhemar",
+      "registro": "222049014"
+    },
+    {
+      "nombre": "Estrada Estrada Andres",
+      "registro": "218147988"
+    },
+    {
+      "nombre": "Limpias Rocha Sión Marvin",
+      "registro": "220000000"
+    }
   ],
   "lugar": "Santa Cruz de la Sierra, Gestión 2-2026",
   "fecha": "23 de noviembre de 2026"

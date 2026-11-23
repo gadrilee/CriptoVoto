@@ -1,7 +1,6 @@
 .git
 .gitignore
 .venv
-.cursor
 __pycache__
 *.pyc
 .pytest_cache
@@ -16,5 +15,4 @@ dist
 src/*.egg-info
 src/evote/web/static/img/ficct.png
 src/evote/web/static/img/uagrm.jpeg
-PROMPT_CURSOR_CriptoVoto.md
 *.pdf
