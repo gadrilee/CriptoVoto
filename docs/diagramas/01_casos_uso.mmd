@@ -1,0 +1,29 @@
+flowchart LR
+    V(["Votante"])
+    A(["Autoridad"])
+    P(["Auditor o público"])
+    subgraph S["Sistema CriptoVoto"]
+        direction TB
+        U1(["Iniciar sesión"])
+        U2(["Cifrar y firmar papeleta"])
+        U3(["Enviar voto a la urna"])
+        U4(["Consultar recibo"])
+        U5(["Crear y abrir elección"])
+        U6(["Cerrar elección"])
+        U7(["Escrutar y descifrar totales"])
+        U8(["Verificar cadena de transparencia"])
+        U9(["Ver resultados"])
+        U10(["Probar el laboratorio"])
+    end
+    V --- U1
+    V --- U2
+    V --- U3
+    V --- U4
+    A --- U1
+    A --- U5
+    A --- U6
+    A --- U7
+    P --- U8
+    P --- U9
+    P --- U10
+    U3 -.->|"incluye"| U2

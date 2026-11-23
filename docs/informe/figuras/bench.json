@@ -1,0 +1,37 @@
+{
+  "tamanos": {
+    "512": {
+      "paillier_keygen": 0.014641246991232038,
+      "paillier_encrypt": 0.002339452999876812,
+      "paillier_decrypt": 0.002186634999816306,
+      "paillier_add": 3.426001057960093e-06,
+      "rsa_keygen": 0.020825931991566904,
+      "rsa_sign": 0.0004678690020227805,
+      "rsa_verify": 0.0002446839935146272
+    },
+    "1024": {
+      "paillier_keygen": 0.09537484699103516,
+      "paillier_encrypt": 0.016759247009758838,
+      "paillier_decrypt": 0.01725009000801947,
+      "paillier_add": 1.1759999324567616e-05,
+      "rsa_keygen": 0.12309263800852932,
+      "rsa_sign": 0.002969433000544086,
+      "rsa_verify": 0.0003902530006598681
+    },
+    "2048": {
+      "paillier_keygen": 1.0053821050096303,
+      "paillier_encrypt": 0.15934055599791463,
+      "paillier_decrypt": 0.14038040398736484,
+      "paillier_add": 4.3406005715951324e-05,
+      "rsa_keygen": 2.153497036008048,
+      "rsa_sign": 0.014123311004368588,
+      "rsa_verify": 0.0005125110037624836
+    }
+  },
+  "corridas": 5,
+  "corridas_keygen": 3,
+  "sha256": {
+    "propio_mb_s": 0.2843447834252013,
+    "hashlib_mb_s": 729.4882492263353
+  }
+}

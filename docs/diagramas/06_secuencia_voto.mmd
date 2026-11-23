@@ -1,0 +1,23 @@
+sequenceDiagram
+    autonumber
+    actor V as Votante
+    participant W as Web (controlador voter)
+    participant D as VoterDevice
+    participant U as Urna (ballot_box)
+    participant L as Ledger
+    participant B as Base de datos
+    V->>W: login con usuario y contraseña
+    W->>B: busca usuario y verifica PBKDF2
+    W-->>V: cookie de sesión firmada con HMAC
+    V->>W: elige candidato y revisa
+    W->>D: cast(elección, índice)
+    D->>D: Enc(1) en el elegido y Enc(0) en el resto, un r por celda
+    D->>D: hash SHA-256 de los bytes canónicos y firma RSA
+    D-->>W: payload con celdas y firma, más trace
+    W->>U: submit(usuario, elección, payload)
+    U->>U: elección abierta, celdas válidas, firma válida
+    U->>B: transacción: no votó antes, inserta papeleta
+    U->>L: encadena sha256(chain anterior || hash de papeleta)
+    L-->>U: nuevo chain_hash
+    U-->>W: recibo con hash, posición y eslabón
+    W-->>V: inspector criptográfico y recibo

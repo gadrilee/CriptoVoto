@@ -1,0 +1,15 @@
+flowchart TD
+    ini(["Autoridad pulsa Escrutar"]) --> est{"¿Elección en estado CERRADA?"}
+    est -- "no" --> rechazo(["Rechazado: transición no permitida"])
+    est -- "sí" --> cadena["verify_chain: recalcula hashes y eslabones"]
+    cadena --> ok{"¿Cadena íntegra?"}
+    ok -- "no" --> abort(["Aborta: cadena corrupta en la papeleta k"])
+    ok -- "sí" --> prod["Producto por columna módulo n² para cada candidato"]
+    prod --> clave["Carga la clave privada solo ahora"]
+    clave --> dec["Descifra cada producto: solo los totales"]
+    dec --> suelta["Suelta la referencia a la clave"]
+    suelta --> cons{"¿Suma de totales igual a papeletas y cada total en 0 a N?"}
+    cons -- "sí" --> guarda["Guarda productos, totales y consistente = sí"]
+    cons -- "no" --> marca["Guarda con consistente = no, posible papeleta inválida"]
+    guarda --> fin(["Estado ESCRUTADA y resultados públicos"])
+    marca --> fin

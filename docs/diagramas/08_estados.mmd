@@ -1,0 +1,12 @@
+stateDiagram-v2
+    [*] --> CONFIGURADA: la Autoridad crea la elección y las claves
+    CONFIGURADA --> ABIERTA: abrir
+    ABIERTA --> CERRADA: cerrar
+    CERRADA --> ESCRUTADA: escrutar
+    ESCRUTADA --> [*]
+    note right of ABIERTA
+        solo aquí la urna acepta papeletas
+    end note
+    note right of CERRADA
+        solo aquí se puede cargar la clave privada
+    end note

@@ -1,0 +1,22 @@
+flowchart TB
+    subgraph WEB["Capa 3: web (MVC solo aquí)"]
+        direction LR
+        VISTA["Vista<br/>templates, css, js"]
+        CONTROL["Controlador<br/>controllers: public, auth, voter, admin, lab"]
+        VISTA <--> CONTROL
+    end
+    subgraph MODELO["Capa 2: Modelo = core + db"]
+        direction LR
+        CORE["core<br/>authority, voter_device, ballot_box, tally, ledger, auth, session_token"]
+        DB["db<br/>repository y schema.sql"]
+        CORE --> DB
+    end
+    subgraph CRYPTO["Capa 1: crypto, matemática pura"]
+        direction LR
+        MU["math_utils y primes"]
+        HASH["sha256 y hmac_kdf"]
+        ALG["paillier y rsa"]
+    end
+    CONTROL -->|"solo llama a"| CORE
+    CORE -->|"importa"| CRYPTO
+    DB -.->|"no importa"| CRYPTO

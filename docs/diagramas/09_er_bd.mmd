@@ -1,0 +1,48 @@
+erDiagram
+    users {
+        integer id PK
+        text username
+        text role
+        text pw_salt
+        text pw_hash
+        integer pw_iterations
+        text rsa_n_hex
+        integer rsa_e
+        integer failed_attempts
+        integer locked_until
+    }
+    elections {
+        integer id PK
+        text name
+        text state
+        text paillier_n_hex
+        integer key_bits
+        text created_at
+    }
+    candidates {
+        integer id PK
+        integer election_id FK
+        text name
+        integer position
+    }
+    ballots {
+        integer id PK
+        integer election_id FK
+        integer user_id FK
+        integer seq
+        text cells_json
+        text signature_hex
+        text ballot_hash
+        text chain_hash
+    }
+    tallies {
+        integer election_id FK
+        text products_json
+        text totals_json
+        integer consistent
+        text created_at
+    }
+    elections ||--o{ candidates : "election_id"
+    elections ||--o{ ballots : "election_id"
+    users ||--o{ ballots : "user_id"
+    elections ||--o{ tallies : "election_id"

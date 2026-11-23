@@ -1,0 +1,13 @@
+flowchart LR
+    N(["Navegador del votante"]) -->|"HTTPS 443"| P["Proxy inverso<br/>nginx o Caddy con TLS"]
+    P -->|"HTTP 8000 interno"| G["gunicorn con 2 workers<br/>Flask evote.web.app"]
+    subgraph C["Contenedor Docker, usuario no root"]
+        G --> A["Código Python: crypto, core y web"]
+    end
+    A --> S[("SQLite evote.db")]
+    A --> K[("data/keys<br/>claves privadas, permisos 600")]
+    subgraph VOL["Volumen persistente evote_data"]
+        S
+        K
+    end
+    H["HEALTHCHECK a /salud"] -.-> G

@@ -1,0 +1,13 @@
+stateDiagram-v2
+    [*] --> Generacion: keygen con Miller-Rabin y entropía del sistema
+    Generacion --> Almacenamiento: seed_demo o create_election
+    Almacenamiento: Almacenamiento en data/keys con permisos 600
+    Almacenamiento --> UsoVotante: clave RSA firma papeletas
+    Almacenamiento --> UsoAutoridad: clave Paillier solo con la elección CERRADA
+    UsoVotante --> Almacenamiento
+    UsoAutoridad --> Descarte: se suelta la referencia en memoria
+    Descarte --> Destruccion: reinicio de la elección o borrado de data
+    Destruccion --> [*]
+    note right of Descarte
+        Python no garantiza borrar los enteros de la memoria
+    end note

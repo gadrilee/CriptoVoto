@@ -1,0 +1,10 @@
+flowchart LR
+    m1["m1 = 0 o 1<br/>voto A"] -->|"Enc con r1"| c1["c1 = g^m1 · r1^n"]
+    m2["m2 = 0 o 1<br/>voto B"] -->|"Enc con r2"| c2["c2 = g^m2 · r2^n"]
+    c1 --> prod["Producto en la urna<br/>c1 · c2 mod n²"]
+    c2 --> prod
+    prod --> ig["g^(m1+m2) · (r1·r2)^n"]
+    ig -->|"Dec con lam y mu"| suma["m1 + m2"]
+    nota["Los cifrados se multiplican,<br/>los mensajes se suman"]:::nota
+    prod -.-> nota
+    classDef nota fill:#fff7d6,stroke:#c9a400,color:#333

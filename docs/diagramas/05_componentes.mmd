@@ -1,0 +1,67 @@
+flowchart LR
+    subgraph crypto
+        math_utils
+        primes
+        sha256
+        hmac_kdf
+        paillier
+        rsa
+    end
+    subgraph core
+        serialization
+        ledger
+        tally
+        authority
+        voter_device
+        ballot_box
+        auth
+        session_token
+        lab
+        models
+    end
+    subgraph db
+        repository
+        schema["schema.sql"]
+    end
+    subgraph web
+        app
+        security
+        controllers
+    end
+    primes --> math_utils
+    sha256 --> math_utils
+    hmac_kdf --> sha256
+    paillier --> primes
+    paillier --> math_utils
+    rsa --> primes
+    rsa --> sha256
+    rsa --> hmac_kdf
+    serialization --> paillier
+    serialization --> rsa
+    ledger --> sha256
+    ledger --> serialization
+    tally --> ledger
+    authority --> tally
+    authority --> paillier
+    voter_device --> rsa
+    voter_device --> paillier
+    voter_device --> ledger
+    ballot_box --> ledger
+    ballot_box --> rsa
+    ballot_box --> paillier
+    auth --> hmac_kdf
+    session_token --> hmac_kdf
+    lab --> paillier
+    lab --> rsa
+    repository --> schema
+    repository --> models
+    controllers --> authority
+    controllers --> ballot_box
+    controllers --> voter_device
+    controllers --> ledger
+    controllers --> auth
+    controllers --> lab
+    controllers --> repository
+    security --> session_token
+    app --> controllers
+    app --> security

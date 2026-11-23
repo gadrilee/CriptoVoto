@@ -1,0 +1,22 @@
+flowchart TD
+    inicio(["Inicio: bits de la clave"]) --> mitad["Cada primo tiene bits dividido entre 2"]
+    mitad --> cand["Candidato aleatorio con secrets, dos bits altos y bit bajo en 1"]
+    cand --> peq{"¿Divisible por un primo menor a 1000?"}
+    peq -- "sí" --> cand
+    peq -- "no" --> mr["Miller-Rabin con k rondas"]
+    mr --> pasa{"¿Pasa todas las rondas?"}
+    pasa -- "no, compuesto" --> cand
+    pasa -- "sí, probable primo" --> segundo{"¿Ya hay p y q?"}
+    segundo -- "falta q" --> cand
+    segundo -- "sí" --> dist{"¿p distinto de q?"}
+    dist -- "no" --> cand
+    dist -- "sí" --> n["n = p por q"]
+    n --> alg{"¿Qué esquema?"}
+    alg -- "Paillier" --> pa1{"¿mcd de n y phi igual a 1?"}
+    pa1 -- "no" --> cand
+    pa1 -- "sí" --> pa2["lam = mcm de p-1 y q-1, g = n + 1, mu = lam elevado a -1 mod n"]
+    pa2 --> pa3(["Clave pública n, clave privada lam y mu"])
+    alg -- "RSA" --> rs1{"¿mcd de e con p-1 y con q-1 igual a 1?"}
+    rs1 -- "no" --> cand
+    rs1 -- "sí" --> rs2["d = e elevado a -1 mod mcm de p-1 y q-1, dp, dq y qinv para CRT"]
+    rs2 --> rs3(["Clave pública n y e, clave privada d, p, q, dp, dq, qinv"])
