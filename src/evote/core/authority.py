@@ -29,7 +29,7 @@ def _ruta_clave(config, election_id):
     return config.keys_dir / ("election_%d_paillier.json" % election_id)
 
 
-def create_election(repo, config, actor, name, candidates, key_bits=None):
+def create_election(repo, config, actor, name, candidates, key_bits=None, candidate_photos=None):
     """crea la elección, genera el par paillier, guarda la pública en la base y la privada en un archivo
     la elección nace en estado CONFIGURADA"""
     _exigir_autoridad(actor)
@@ -39,8 +39,16 @@ def create_election(repo, config, actor, name, candidates, key_bits=None):
     election_id = repo.create_election(
         name, CONFIGURADA, format(pk.n, "x"), pk.n.bit_length(), datetime.now().isoformat(timespec="seconds")
     )
+    fotos = candidate_photos or []
     for posicion, nombre in enumerate(candidates):
-        repo.add_candidate(election_id, nombre, posicion)
+        ruta_foto = ""
+        if posicion < len(fotos) and fotos[posicion] is not None:
+            datos_foto, ext = fotos[posicion]
+            config.photos_dir.mkdir(parents=True, exist_ok=True)
+            nombre_archivo = "election_%d_cand_%d.%s" % (election_id, posicion, ext)
+            (config.photos_dir / nombre_archivo).write_bytes(datos_foto)
+            ruta_foto = nombre_archivo
+        repo.add_candidate(election_id, nombre, posicion, ruta_foto)
     config.keys_dir.mkdir(parents=True, exist_ok=True)
     ruta = _ruta_clave(config, election_id)
     ruta.write_text(paillier_private_to_json(sk))

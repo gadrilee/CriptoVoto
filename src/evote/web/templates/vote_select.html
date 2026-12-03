@@ -1,5 +1,5 @@
 {% extends "base.html" %}
-{% from "_macros.html" import icon, stepper %}
+{% from "_macros.html" import icon, stepper, avatar %}
 {% block titulo %}Votar{% endblock %}
 {% block contenido %}
 <section class="seccion">
@@ -29,6 +29,7 @@
       <label class="candidato vidrio">
         <input type="radio" name="candidato" value="{{ c.position }}" required>
         <span class="candidato-marca">{{ icon('check', 18) }}</span>
+        {{ avatar(c, 'md') }}
         <span class="candidato-nombre">{{ c.name }}</span>
         <span class="candidato-numero">#{{ c.position + 1 }}</span>
       </label>

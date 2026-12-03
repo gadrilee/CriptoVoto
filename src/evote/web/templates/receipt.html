@@ -1,5 +1,5 @@
 {% extends "base.html" %}
-{% from "_macros.html" import icon, chip, stepper %}
+{% from "_macros.html" import icon, chip, stepper, avatar %}
 {% block titulo %}Recibo{% endblock %}
 {% block contenido %}
 <section class="seccion">
@@ -27,7 +27,7 @@
       <ol class="celdas">
         {% for celda in trace.cells %}
         <li>
-          <span class="celda-candidato">{{ candidatos[loop.index0].name }}</span>
+          <span class="celda-candidato">{{ avatar(candidatos[loop.index0], 'sm') }}{{ candidatos[loop.index0].name }}</span>
           <span class="sellado" data-sellado="{{ trace.vector[loop.index0] }}">{{ trace.vector[loop.index0] }}</span>
           {{ chip(celda, 12) }}
           <span class="muted">r = <code>{{ trace.r[loop.index0] }}</code></span>

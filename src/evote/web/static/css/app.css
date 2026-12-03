@@ -275,10 +275,26 @@ input:focus-visible, textarea:focus-visible { border-color: var(--acento); box-s
 .toast.error { border-color: color-mix(in srgb, var(--peligro) 60%, transparent); }
 .toast.saliendo { opacity: 0; transform: translateY(8px); }
 
+/* candidatos con foto y filas dinámicas en el panel */
+.lista-candidatos { display: grid; gap: .6rem; }
+.candidato-fila { display: grid; grid-template-columns: 1fr auto auto; gap: .6rem; align-items: center; }
+.candidato-fila input[type="file"] { font-size: .85rem; max-width: 240px; }
+.acciones-candidatos { display: flex; justify-content: flex-start; margin-top: .2rem; }
+.candidato-foto { object-fit: cover; border-radius: 50%; border: 1px solid var(--borde); flex-shrink: 0; background: color-mix(in srgb, var(--acento) 18%, transparent); }
+.candidato-foto-sm { width: 28px; height: 28px; font-size: .78rem; }
+.candidato-foto-md { width: 44px; height: 44px; font-size: 1rem; }
+.candidato-foto-lg { width: 64px; height: 64px; font-size: 1.4rem; }
+.candidato-inicial { display: inline-flex; align-items: center; justify-content: center; font-weight: 700; color: var(--acento); }
+.candidato-revision-cabecera { display: flex; align-items: center; gap: .9rem; margin: .4rem 0 .8rem; }
+.candidato-revision-cabecera .candidato-grande { margin: 0; }
+.barra-candidato, .celda-candidato { display: inline-flex; align-items: center; gap: .55rem; }
+
 @media (max-width: 760px) {
   .encabezado-interno { grid-template-columns: auto 1fr auto; }
   .logo-derecha { display: none; }
   .navegacion a { font-size: .82rem; }
+  .candidato-fila { grid-template-columns: 1fr; }
+  .candidato-fila input[type="file"] { max-width: 100%; }
 }
 
 @media (prefers-reduced-motion: reduce) {

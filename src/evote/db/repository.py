@@ -28,6 +28,13 @@ class Repository:
         self.conn.execute("PRAGMA foreign_keys = ON")
         if crear_tablas:
             self.conn.executescript(RUTA_ESQUEMA.read_text(encoding="utf-8"))
+            self._asegurar_columna_foto()
+
+    def _asegurar_columna_foto(self):
+        """agrega photo_path en bases creadas antes de soportar fotos"""
+        columnas = {fila["name"] for fila in self.conn.execute("PRAGMA table_info(candidates)")}
+        if "photo_path" not in columnas:
+            self.conn.execute("ALTER TABLE candidates ADD COLUMN photo_path TEXT NOT NULL DEFAULT ''")
 
     def close(self):
         """cierra la conexión"""
@@ -95,12 +102,17 @@ class Repository:
         )
         return cur.lastrowid
 
-    def add_candidate(self, election_id, name, position):
+    def add_candidate(self, election_id, name, position, photo_path=""):
         """agrega un candidato en una posición"""
         self.conn.execute(
-            "INSERT INTO candidates (election_id, name, position) VALUES (?, ?, ?)",
-            (election_id, name, position),
+            "INSERT INTO candidates (election_id, name, position, photo_path) VALUES (?, ?, ?, ?)",
+            (election_id, name, position, photo_path),
         )
+
+    def get_candidate(self, candidate_id):
+        """busca un candidato por id"""
+        fila = self.conn.execute("SELECT * FROM candidates WHERE id = ?", (candidate_id,)).fetchone()
+        return Candidate(**dict(fila)) if fila else None
 
     def list_candidates(self, election_id):
         """candidatos ordenados por posición"""

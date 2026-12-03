@@ -220,10 +220,47 @@
     });
   }
 
+  function iniciarCandidatos() {
+    var lista = document.getElementById("lista-candidatos");
+    var botonAgregar = document.getElementById("agregar-candidato");
+    if (!lista || !botonAgregar) { return; }
+
+    function actualizarEstado() {
+      var filas = lista.querySelectorAll(".candidato-fila");
+      filas.forEach(function (fila, idx) {
+        var input = fila.querySelector('input[name="candidato_nombre"]');
+        if (input) { input.placeholder = "Nombre del candidato " + (idx + 1); }
+        var quitar = fila.querySelector("[data-quitar-candidato]");
+        if (quitar) { quitar.disabled = filas.length <= 2; }
+      });
+    }
+
+    botonAgregar.addEventListener("click", function () {
+      var fila = document.createElement("div");
+      fila.className = "candidato-fila";
+      fila.innerHTML =
+        '<input type="text" name="candidato_nombre" maxlength="80" placeholder="Nombre del candidato" required>' +
+        '<input type="file" name="candidato_foto" accept="image/png,image/jpeg,image/webp" aria-label="Foto del candidato">' +
+        '<button type="button" class="boton boton-fantasma boton-chico" data-quitar-candidato>Quitar</button>';
+      lista.appendChild(fila);
+      actualizarEstado();
+    });
+
+    lista.addEventListener("click", function (ev) {
+      var quitar = ev.target.closest("[data-quitar-candidato]");
+      if (!quitar || lista.querySelectorAll(".candidato-fila").length <= 2) { return; }
+      quitar.closest(".candidato-fila").remove();
+      actualizarEstado();
+    });
+
+    actualizarEstado();
+  }
+
   document.addEventListener("DOMContentLoaded", function () {
     iniciarTema();
     iniciarChips();
     iniciarFormularios();
+    iniciarCandidatos();
     iniciarSellado();
     iniciarBarras();
     iniciarPasos();

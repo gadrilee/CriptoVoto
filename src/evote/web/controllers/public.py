@@ -5,7 +5,7 @@ matemática: ninguna en el controlador, la cadena de hashes se verifica en core/
 cómo se prueba: tests/test_web.py recorre estas rutas
 qué decir en la defensa: cualquiera puede auditar la cadena y buscar su recibo, pero nadie ve votos en claro
 """
-from flask import Blueprint, abort, g, jsonify, render_template, request
+from flask import Blueprint, abort, current_app, g, jsonify, render_template, request, send_from_directory
 
 from evote.core import ledger
 from evote.core.models import ESCRUTADA, ESTADOS
@@ -70,13 +70,28 @@ def resultados():
     estado = ledger.verify_chain(g.repo, eleccion.id)
     total = sum(resultado.totals) or 1
     filas = [
-        {"nombre": c.name, "votos": v, "porcentaje": round(100 * v / total), "producto": format(p, "x")}
+        {
+            "candidato": c,
+            "nombre": c.name,
+            "votos": v,
+            "porcentaje": round(100 * v / total),
+            "producto": format(p, "x"),
+        }
         for c, v, p in zip(eleccion.candidates, resultado.totals, resultado.products)
     ]
     return render_template(
         "results.html", eleccion=eleccion, resultado=resultado, estado=estado, filas=filas,
         papeletas=g.repo.count_ballots(eleccion.id),
     )
+
+
+@bp.route("/candidatos/<int:candidate_id>/foto")
+def foto_candidato(candidate_id):
+    """sirve la foto subida para un candidato"""
+    candidato = g.repo.get_candidate(candidate_id)
+    if candidato is None or not candidato.photo_path:
+        abort(404)
+    return send_from_directory(current_app.config["EVOTE"].photos_dir, candidato.photo_path)
 
 
 @bp.route("/salud")

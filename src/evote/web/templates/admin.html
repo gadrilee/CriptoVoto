@@ -75,12 +75,23 @@
     <p class="etiqueta">Nueva elección</p>
     <h2>Crear una nueva elección</h2>
     <p class="muted">Generará un nuevo par de claves Paillier y quedará como la elección activa en estado <strong>CONFIGURADA</strong>.</p>
-    <form method="post" action="{{ url_for('admin.nueva') }}" class="formulario" data-confirm="¿Crear una nueva elección? Pasará a ser la elección activa." autocomplete="off">
+    <form method="post" action="{{ url_for('admin.nueva') }}" enctype="multipart/form-data" class="formulario" data-confirm="¿Crear una nueva elección? Pasará a ser la elección activa." autocomplete="off">
       <input type="hidden" name="csrf_token" value="{{ csrf_token }}">
       <label for="nombre-eleccion">Nombre de la elección</label>
       <input id="nombre-eleccion" name="nombre" type="text" maxlength="120" placeholder="Ej. Elección de Centro de Estudiantes 2026" required>
-      <label for="candidatos-eleccion">Candidatos (uno por línea, mínimo 2)</label>
-      <textarea id="candidatos-eleccion" name="candidatos" rows="4" placeholder="Candidato A&#10;Candidato B&#10;Candidato C" required></textarea>
+      <label>Candidatos (mínimo 2, foto opcional)</label>
+      <div class="lista-candidatos" id="lista-candidatos">
+        {% for n in [1, 2] %}
+        <div class="candidato-fila">
+          <input type="text" name="candidato_nombre" maxlength="80" placeholder="Nombre del candidato {{ n }}" required>
+          <input type="file" name="candidato_foto" accept="image/png,image/jpeg,image/webp" aria-label="Foto del candidato">
+          <button type="button" class="boton boton-fantasma boton-chico" data-quitar-candidato disabled>Quitar</button>
+        </div>
+        {% endfor %}
+      </div>
+      <div class="acciones-candidatos">
+        <button type="button" class="boton boton-fantasma boton-chico" id="agregar-candidato">+ Agregar candidato</button>
+      </div>
       <button class="boton boton-primario" type="submit" data-ocupado="Generando claves…">{{ icon('key', 18) }} Crear nueva elección</button>
     </form>
   </div>

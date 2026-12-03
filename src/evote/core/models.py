@@ -28,6 +28,7 @@ class Candidate:
     election_id: int
     name: str
     position: int
+    photo_path: str = ""
 
 
 @dataclass

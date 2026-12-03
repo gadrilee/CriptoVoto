@@ -81,9 +81,39 @@ def escrutar():
     return _mostrar(mensaje="Escrutinio terminado", pasos=pasos)
 
 
-def _parsear_candidatos(texto):
-    """extrae nombres de candidatos no vacíos uno por línea"""
-    return [linea.strip() for linea in texto.splitlines() if linea.strip()]
+MAX_FOTO_BYTES = 2 * 1024 * 1024
+
+
+def _validar_imagen(archivo):
+    """valida que el archivo subido sea png, jpg o webp de hasta 2 MB"""
+    if archivo is None or not archivo.filename:
+        return None
+    datos = archivo.read(MAX_FOTO_BYTES + 1)
+    if len(datos) > MAX_FOTO_BYTES:
+        raise ValueError("La foto de cada candidato no puede superar los 2 MB")
+    if datos.startswith(b"\x89PNG\r\n\x1a\n"):
+        return datos, "png"
+    if datos.startswith(b"\xff\xd8\xff"):
+        return datos, "jpg"
+    if len(datos) >= 12 and datos[:4] == b"RIFF" and datos[8:12] == b"WEBP":
+        return datos, "webp"
+    raise ValueError("Formato de imagen no válido, usa PNG, JPG o WEBP")
+
+
+def _leer_candidatos_y_fotos():
+    """lee nombres y fotos opcionales desde el formulario multipart"""
+    nombres_raw = request.form.getlist("candidato_nombre")
+    fotos_raw = request.files.getlist("candidato_foto")
+    candidatos = []
+    fotos = []
+    for i, raw in enumerate(nombres_raw):
+        nombre = raw.strip()
+        if not nombre:
+            continue
+        archivo = fotos_raw[i] if i < len(fotos_raw) else None
+        candidatos.append(nombre)
+        fotos.append(_validar_imagen(archivo))
+    return candidatos, fotos
 
 
 @bp.route("/nueva", methods=["POST"])
@@ -96,13 +126,18 @@ def nueva():
     nombre = (request.form.get("nombre") or "").strip()
     if not nombre or len(nombre) > 120:
         return _mostrar(error="El nombre de la elección es obligatorio (máximo 120 caracteres)"), 400
-    candidatos = _parsear_candidatos(request.form.get("candidatos") or "")
+    try:
+        candidatos, fotos = _leer_candidatos_y_fotos()
+    except ValueError as error:
+        return _mostrar(error=str(error)), 400
     if len(candidatos) < 2:
-        return _mostrar(error="Debes ingresar al menos 2 candidatos (uno por línea)"), 400
+        return _mostrar(error="Debes ingresar al menos 2 candidatos"), 400
     if len(set(candidatos)) != len(candidatos):
         return _mostrar(error="No puede haber candidatos repetidos"), 400
     try:
-        authority.create_election(g.repo, current_app.config["EVOTE"], g.user, nombre, candidatos)
+        authority.create_election(
+            g.repo, current_app.config["EVOTE"], g.user, nombre, candidatos, candidate_photos=fotos,
+        )
     except authority.AuthorityError as error:
         return _mostrar(error=str(error)), 400
     return _mostrar(mensaje="Nueva elección creada. Ábrela cuando estés listo para recibir votos.")

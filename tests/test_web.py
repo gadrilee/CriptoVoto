@@ -5,6 +5,7 @@ matemática: ninguna propia, solo verifica respuestas http, cookies y tokens
 cómo se prueba: cliente de pruebas con una base temporal sembrada con claves pequeñas
 qué decir en la defensa: un votante no entra al panel, un post sin csrf falla, y un token alterado o vencido no sirve
 """
+import io
 import re
 
 import pytest
@@ -178,23 +179,40 @@ def test_pagina_inexistente(client):
 
 
 def test_autoridad_crea_nueva_eleccion_tras_escrutar(client):
-    """no deja crear mientras está abierta, pero sí tras escrutar y permite votar en la nueva"""
+    """no deja crear mientras está abierta, pero sí tras escrutar y permite subir fotos"""
     entrar(client, "votante1")
-    assert post(client, "/admin/nueva", nombre="Otra", candidatos="A\nB").status_code == 403
+    assert post(client, "/admin/nueva", nombre="Otra", candidato_nombre=["A", "B"]).status_code == 403
     client.post("/logout", data={"csrf_token": sacar_csrf(client.get("/"))})
 
     entrar(client, "autoridad")
     assert "Crear una nueva elección" not in client.get("/admin").get_data(as_text=True)
-    assert post(client, "/admin/nueva", nombre="Otra", candidatos="A\nB").status_code == 400
+    assert post(client, "/admin/nueva", nombre="Otra", candidato_nombre=["A", "B"]).status_code == 400
     post(client, "/admin/cerrar")
     post(client, "/admin/escrutar")
     assert "Crear una nueva elección" in client.get("/admin").get_data(as_text=True)
 
-    assert post(client, "/admin/nueva", nombre=" ", candidatos="A\nB").status_code == 400
-    assert post(client, "/admin/nueva", nombre="Nueva", candidatos="SoloUno").status_code == 400
-    assert post(client, "/admin/nueva", nombre="Nueva", candidatos="A\nA").status_code == 400
+    assert post(client, "/admin/nueva", nombre=" ", candidato_nombre=["A", "B"]).status_code == 400
+    assert post(client, "/admin/nueva", nombre="Nueva", candidato_nombre=["SoloUno"]).status_code == 400
+    assert post(client, "/admin/nueva", nombre="Nueva", candidato_nombre=["A", "A"]).status_code == 400
+    assert post(
+        client,
+        "/admin/nueva",
+        nombre="Nueva",
+        candidato_nombre=["A", "B"],
+        candidato_foto=[(io.BytesIO(b"no-es-imagen"), "malo.txt"), (io.BytesIO(b""), "")],
+    ).status_code == 400
 
-    creada = post(client, "/admin/nueva", nombre="Elección 2026", candidatos="Lista Roja\nLista Azul")
+    png_minimo = b"\x89PNG\r\n\x1a\n\x00\x00\x00\rIHDR\x00\x00\x00\x01\x00\x00\x00\x01\x08\x02\x00\x00\x00\x90wS\xde"
+    creada = client.post(
+        "/admin/nueva",
+        data={
+            "csrf_token": sacar_csrf(client.get("/")),
+            "nombre": "Elección 2026",
+            "candidato_nombre": ["Lista Roja", "Lista Azul"],
+            "candidato_foto": [(io.BytesIO(png_minimo), "roja.png"), (io.BytesIO(b""), "")],
+        },
+        content_type="multipart/form-data",
+    )
     assert creada.status_code == 200
     assert "Elección 2026" in creada.get_data(as_text=True)
     assert "Abrir elección" in creada.get_data(as_text=True)
@@ -204,4 +222,7 @@ def test_autoridad_crea_nueva_eleccion_tras_escrutar(client):
     entrar(client, "votante1")
     votar = client.get("/votar").get_data(as_text=True)
     assert "Lista Roja" in votar and "Lista Azul" in votar
+    foto_match = re.search(r'src="(/candidatos/\d+/foto)"', votar)
+    assert foto_match is not None
+    assert client.get(foto_match.group(1)).status_code == 200
     assert post(client, "/votar/enviar", candidato="0").status_code == 200

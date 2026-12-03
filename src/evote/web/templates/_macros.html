@@ -40,3 +40,11 @@
   {% endfor %}
 </ol>
 {% endmacro %}
+
+{% macro avatar(candidato, tam='md') %}
+{% if candidato.photo_path %}
+<img class="candidato-foto candidato-foto-{{ tam }}" src="{{ url_for('public.foto_candidato', candidate_id=candidato.id) }}" alt="Foto de {{ candidato.name }}">
+{% else %}
+<span class="candidato-foto candidato-foto-{{ tam }} candidato-inicial" aria-hidden="true">{{ candidato.name[:1]|upper }}</span>
+{% endif %}
+{% endmacro %}

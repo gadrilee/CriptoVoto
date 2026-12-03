@@ -43,6 +43,11 @@ class Config:
         """carpeta de claves rsa de los votantes"""
         return self.keys_dir / "voters"
 
+    @property
+    def photos_dir(self) -> Path:
+        """carpeta donde se guardan las fotos de los candidatos"""
+        return self.data_dir / "fotos"
+
 
 def load_config() -> Config:
     """lee las variables de entorno y devuelve la configuración

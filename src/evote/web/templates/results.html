@@ -1,5 +1,5 @@
 {% extends "base.html" %}
-{% from "_macros.html" import icon, chip %}
+{% from "_macros.html" import icon, chip, avatar %}
 {% block titulo %}Resultados{% endblock %}
 {% block contenido %}
 <section class="seccion">
@@ -15,7 +15,7 @@
   <div class="vidrio barras">
     {% for f in filas %}
     <div class="barra-fila">
-      <div class="barra-cabecera"><strong>{{ f.nombre }}</strong><span>{{ f.votos }} votos · {{ f.porcentaje }}%</span></div>
+      <div class="barra-cabecera"><span class="barra-candidato">{{ avatar(f.candidato, 'sm') }}<strong>{{ f.nombre }}</strong></span><span>{{ f.votos }} votos · {{ f.porcentaje }}%</span></div>
       <div class="barra-pista"><div class="barra-relleno" style="--pct: {{ f.porcentaje }}" data-pct="{{ f.porcentaje }}"></div></div>
       <div class="barra-producto"><span class="muted">producto cifrado</span> {{ chip(f.producto, 10) }}</div>
     </div>

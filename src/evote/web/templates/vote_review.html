@@ -1,5 +1,5 @@
 {% extends "base.html" %}
-{% from "_macros.html" import icon, stepper %}
+{% from "_macros.html" import icon, stepper, avatar %}
 {% block titulo %}Revisar voto{% endblock %}
 {% block contenido %}
 <section class="seccion">
@@ -8,7 +8,10 @@
   {% if error %}<p class="alerta alerta-error" role="alert">{{ error }}</p>{% endif %}
   <div class="vidrio tarjeta-revision">
     <p class="muted">Estás votando por</p>
-    <p class="candidato-grande">{{ candidato.name }}</p>
+    <div class="candidato-revision-cabecera">
+      {{ avatar(candidato, 'lg') }}
+      <p class="candidato-grande">{{ candidato.name }}</p>
+    </div>
     <p>El voto se <strong>cifrará en tu dispositivo</strong> con la clave pública Paillier de la elección, se firmará con tu clave RSA y solo entonces viajará a la urna. Nadie podrá ver tu elección.</p>
     <p class="muted">Se generarán {{ eleccion.candidates|length }} celdas cifradas, una por candidato: un 1 cifrado en tu elección y ceros cifrados en el resto.</p>
     <div class="acciones">
