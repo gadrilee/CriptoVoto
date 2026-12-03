@@ -5,10 +5,10 @@ matemática: ninguna en el controlador, el producto cifrado y el descifrado vive
 cómo se prueba: tests/test_web.py cierra, escruta y comprueba que un votante recibe 403
 qué decir en la defensa: solo el rol autoridad entra aquí, y el panel nunca muestra votos individuales
 """
-from flask import Blueprint, abort, current_app, g, render_template
+from flask import Blueprint, abort, current_app, g, render_template, request
 
 from evote.core import authority, ledger, tally
-from evote.core.models import ESTADOS
+from evote.core.models import ESCRUTADA, ESTADOS
 from evote.web.security import requires_role
 
 bp = Blueprint("admin", __name__, url_prefix="/admin")
@@ -79,3 +79,30 @@ def escrutar():
         "mensaje": resultado.message,
     }
     return _mostrar(mensaje="Escrutinio terminado", pasos=pasos)
+
+
+def _parsear_candidatos(texto):
+    """extrae nombres de candidatos no vacíos uno por línea"""
+    return [linea.strip() for linea in texto.splitlines() if linea.strip()]
+
+
+@bp.route("/nueva", methods=["POST"])
+@requires_role("autoridad")
+def nueva():
+    """crea una nueva elección cuando no hay una activa sin escrutar"""
+    actual = g.repo.latest_election()
+    if actual is not None and actual.state != ESCRUTADA:
+        return _mostrar(error="Solo se puede crear una nueva elección cuando la actual haya sido escrutada"), 400
+    nombre = (request.form.get("nombre") or "").strip()
+    if not nombre or len(nombre) > 120:
+        return _mostrar(error="El nombre de la elección es obligatorio (máximo 120 caracteres)"), 400
+    candidatos = _parsear_candidatos(request.form.get("candidatos") or "")
+    if len(candidatos) < 2:
+        return _mostrar(error="Debes ingresar al menos 2 candidatos (uno por línea)"), 400
+    if len(set(candidatos)) != len(candidatos):
+        return _mostrar(error="No puede haber candidatos repetidos"), 400
+    try:
+        authority.create_election(g.repo, current_app.config["EVOTE"], g.user, nombre, candidatos)
+    except authority.AuthorityError as error:
+        return _mostrar(error=str(error)), 400
+    return _mostrar(mensaje="Nueva elección creada. Ábrela cuando estés listo para recibir votos.")

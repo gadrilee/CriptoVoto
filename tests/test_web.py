@@ -175,3 +175,33 @@ def test_laboratorio_apis(client):
 def test_pagina_inexistente(client):
     """404 con el diseño del sitio"""
     assert client.get("/no-existe").status_code == 404
+
+
+def test_autoridad_crea_nueva_eleccion_tras_escrutar(client):
+    """no deja crear mientras está abierta, pero sí tras escrutar y permite votar en la nueva"""
+    entrar(client, "votante1")
+    assert post(client, "/admin/nueva", nombre="Otra", candidatos="A\nB").status_code == 403
+    client.post("/logout", data={"csrf_token": sacar_csrf(client.get("/"))})
+
+    entrar(client, "autoridad")
+    assert "Crear una nueva elección" not in client.get("/admin").get_data(as_text=True)
+    assert post(client, "/admin/nueva", nombre="Otra", candidatos="A\nB").status_code == 400
+    post(client, "/admin/cerrar")
+    post(client, "/admin/escrutar")
+    assert "Crear una nueva elección" in client.get("/admin").get_data(as_text=True)
+
+    assert post(client, "/admin/nueva", nombre=" ", candidatos="A\nB").status_code == 400
+    assert post(client, "/admin/nueva", nombre="Nueva", candidatos="SoloUno").status_code == 400
+    assert post(client, "/admin/nueva", nombre="Nueva", candidatos="A\nA").status_code == 400
+
+    creada = post(client, "/admin/nueva", nombre="Elección 2026", candidatos="Lista Roja\nLista Azul")
+    assert creada.status_code == 200
+    assert "Elección 2026" in creada.get_data(as_text=True)
+    assert "Abrir elección" in creada.get_data(as_text=True)
+    post(client, "/admin/abrir")
+    client.post("/logout", data={"csrf_token": sacar_csrf(client.get("/"))})
+
+    entrar(client, "votante1")
+    votar = client.get("/votar").get_data(as_text=True)
+    assert "Lista Roja" in votar and "Lista Azul" in votar
+    assert post(client, "/votar/enviar", candidato="0").status_code == 200

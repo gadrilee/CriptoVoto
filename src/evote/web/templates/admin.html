@@ -8,7 +8,7 @@
   {% if error %}<p class="alerta alerta-error" role="alert" data-toast="{{ error }}">{{ error }}</p>{% endif %}
 
   {% if not eleccion %}
-    <div class="vidrio tarjeta-centrada"><p>No hay elección. Ejecute <code>python scripts/seed_demo.py</code>.</p></div>
+    <div class="vidrio tarjeta-centrada"><p>No hay elección. Puedes crear una abajo o ejecutar <code>python scripts/seed_demo.py</code>.</p></div>
   {% else %}
   <div class="vidrio panel-estado">
     <p class="etiqueta">{{ eleccion.name }}</p>
@@ -68,6 +68,22 @@
     </ol>
   </div>
   {% endif %}
+  {% endif %}
+
+  {% if not eleccion or eleccion.state == 'ESCRUTADA' %}
+  <div class="vidrio panel-estado">
+    <p class="etiqueta">Nueva elección</p>
+    <h2>Crear una nueva elección</h2>
+    <p class="muted">Generará un nuevo par de claves Paillier y quedará como la elección activa en estado <strong>CONFIGURADA</strong>.</p>
+    <form method="post" action="{{ url_for('admin.nueva') }}" class="formulario" data-confirm="¿Crear una nueva elección? Pasará a ser la elección activa." autocomplete="off">
+      <input type="hidden" name="csrf_token" value="{{ csrf_token }}">
+      <label for="nombre-eleccion">Nombre de la elección</label>
+      <input id="nombre-eleccion" name="nombre" type="text" maxlength="120" placeholder="Ej. Elección de Centro de Estudiantes 2026" required>
+      <label for="candidatos-eleccion">Candidatos (uno por línea, mínimo 2)</label>
+      <textarea id="candidatos-eleccion" name="candidatos" rows="4" placeholder="Candidato A&#10;Candidato B&#10;Candidato C" required></textarea>
+      <button class="boton boton-primario" type="submit" data-ocupado="Generando claves…">{{ icon('key', 18) }} Crear nueva elección</button>
+    </form>
+  </div>
   {% endif %}
 </section>
 {% endblock %}

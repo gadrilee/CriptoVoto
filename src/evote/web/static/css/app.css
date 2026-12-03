@@ -170,8 +170,9 @@ code, .mono { font-family: var(--mono); font-size: .88em; }
 /* formularios */
 .formulario { display: flex; flex-direction: column; gap: .5rem; margin-top: 1rem; }
 .formulario label { font-weight: 600; font-size: .9rem; margin-top: .4rem; }
-input[type="text"], input[type="password"], input[type="number"] { font: inherit; color: inherit; padding: .75rem 1rem; border-radius: var(--radio-chico); border: 1px solid var(--borde); background: color-mix(in srgb, var(--fondo) 55%, transparent); transition: border-color var(--rapido), box-shadow var(--rapido); width: 100%; }
-input:focus-visible { border-color: var(--acento); box-shadow: 0 0 0 4px color-mix(in srgb, var(--acento) 25%, transparent); outline: none; }
+input[type="text"], input[type="password"], input[type="number"], textarea { font: inherit; color: inherit; padding: .75rem 1rem; border-radius: var(--radio-chico); border: 1px solid var(--borde); background: color-mix(in srgb, var(--fondo) 55%, transparent); transition: border-color var(--rapido), box-shadow var(--rapido); width: 100%; }
+textarea { resize: vertical; min-height: 6rem; }
+input:focus-visible, textarea:focus-visible { border-color: var(--acento); box-shadow: 0 0 0 4px color-mix(in srgb, var(--acento) 25%, transparent); outline: none; }
 .formulario .boton { margin-top: 1rem; }
 .formulario-linea { display: flex; flex-wrap: wrap; gap: .8rem; }
 .formulario-linea input { flex: 1 1 280px; width: auto; }
