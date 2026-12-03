@@ -53,7 +53,7 @@ def test_salud_y_portada(client):
     assert client.get("/salud").get_json() == {"estado": "ok"}
     pagina = client.get("/")
     assert pagina.status_code == 200
-    assert "Elección demo" in pagina.get_data(as_text=True)
+    assert "Presidenciales" in pagina.get_data(as_text=True)
     assert "Content-Security-Policy" in pagina.headers
 
 
@@ -76,9 +76,9 @@ def test_recorrido_completo(client, app):
     """login, votar, recibo, cierre, escrutinio y resultados"""
     entrar(client, "votante1")
     pagina = client.get("/votar")
-    assert pagina.status_code == 200 and "Candidata Aurora" in pagina.get_data(as_text=True)
+    assert pagina.status_code == 200 and "UN" in pagina.get_data(as_text=True)
     revision = post(client, "/votar/revisar", candidato="1")
-    assert "Candidato Boreal" in revision.get_data(as_text=True)
+    assert "LIBRE" in revision.get_data(as_text=True)
     envio = post(client, "/votar/enviar", candidato="1")
     texto = envio.get_data(as_text=True)
     assert envio.status_code == 200 and "Inspector criptográfico" in texto

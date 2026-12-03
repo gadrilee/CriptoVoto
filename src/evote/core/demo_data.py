@@ -15,7 +15,8 @@ from evote.core.models import ROL_AUTORIDAD, ROL_VOTANTE
 from evote.core.voter_device import create_voter_keys
 from evote.db.repository import Repository
 
-CANDIDATOS_DEMO = ["Candidata Aurora", "Candidato Boreal", "Candidata Cénit"]
+CANDIDATOS_DEMO = ["UN", "LIBRE", "PDC"]
+FOTOS_DEMO = {"UN": "demo_un.jpg", "LIBRE": "demo_libre.jpg", "PDC": "demo_pdc.jpg"}
 ALFABETO = "abcdefghijkmnpqrstuvwxyz23456789"
 
 
@@ -48,7 +49,16 @@ def seed(config, num_voters=8, candidates=None, abrir=True, passwords=None):
         auth.register_user(repo, config, nombre, clave, rol, create_voter_keys(config, nombre))
         credenciales[nombre] = clave
     actor = repo.get_user_by_username("autoridad")
-    election_id = authority.create_election(repo, config, actor, "Elección demo", candidates or CANDIDATOS_DEMO)
+    lista_candidatos = candidates or CANDIDATOS_DEMO
+    carpeta_img = Path(__file__).resolve().parents[1] / "web" / "static" / "img"
+    fotos = []
+    for nombre in lista_candidatos:
+        archivo = FOTOS_DEMO.get(nombre)
+        ruta = carpeta_img / archivo if archivo else None
+        fotos.append((ruta.read_bytes(), "jpg") if ruta and ruta.exists() else None)
+    election_id = authority.create_election(
+        repo, config, actor, "Presidenciales", lista_candidatos, candidate_photos=fotos,
+    )
     if abrir:
         authority.open_election(repo, actor, election_id)
     repo.close()
