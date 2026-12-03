@@ -35,8 +35,8 @@ def copy_logos(static_img_dir):
             shutil.copyfile(origen, copia)
 
 
-def seed(config, num_voters=8, candidates=None, abrir=True, passwords=None):
-    """crea autoridad, votantes y una elección demo
+def seed(config, num_voters=8, candidates=None, abrir=True, passwords=None, crear_eleccion=True):
+    """crea autoridad, votantes y opcionalmente una elección demo
     devuelve las credenciales en claro, es la única vez que existen fuera de la base"""
     repo = Repository(config.db_path)
     passwords = dict(passwords or {})
@@ -48,18 +48,20 @@ def seed(config, num_voters=8, candidates=None, abrir=True, passwords=None):
         clave = passwords.get(nombre) or _contrasena_aleatoria()
         auth.register_user(repo, config, nombre, clave, rol, create_voter_keys(config, nombre))
         credenciales[nombre] = clave
-    actor = repo.get_user_by_username("autoridad")
-    lista_candidatos = candidates or CANDIDATOS_DEMO
-    carpeta_img = Path(__file__).resolve().parents[1] / "web" / "static" / "img"
-    fotos = []
-    for nombre in lista_candidatos:
-        archivo = FOTOS_DEMO.get(nombre)
-        ruta = carpeta_img / archivo if archivo else None
-        fotos.append((ruta.read_bytes(), "jpg") if ruta and ruta.exists() else None)
-    election_id = authority.create_election(
-        repo, config, actor, "Presidenciales", lista_candidatos, candidate_photos=fotos,
-    )
-    if abrir:
-        authority.open_election(repo, actor, election_id)
+    election_id = None
+    if crear_eleccion:
+        actor = repo.get_user_by_username("autoridad")
+        lista_candidatos = candidates or CANDIDATOS_DEMO
+        carpeta_img = Path(__file__).resolve().parents[1] / "web" / "static" / "img"
+        fotos = []
+        for nombre in lista_candidatos:
+            archivo = FOTOS_DEMO.get(nombre)
+            ruta = carpeta_img / archivo if archivo else None
+            fotos.append((ruta.read_bytes(), "jpg") if ruta and ruta.exists() else None)
+        election_id = authority.create_election(
+            repo, config, actor, "Presidenciales", lista_candidatos, candidate_photos=fotos,
+        )
+        if abrir:
+            authority.open_election(repo, actor, election_id)
     repo.close()
     return {"credentials": credenciales, "election_id": election_id}

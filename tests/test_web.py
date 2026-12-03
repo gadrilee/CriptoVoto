@@ -236,3 +236,17 @@ def test_login_acceso_rapido_si_hay_credenciales(app, client):
     html = client.get("/login").get_data(as_text=True)
     assert 'data-demo-usuario="autoridad"' in html
     assert 'data-demo-usuario="votante1"' in html
+
+
+def test_arranque_en_cero_sin_eleccion(tmp_path):
+    """permite sembrar solo usuarios y crear la primera elección desde el panel"""
+    config = hacer_config(tmp_path)
+    demo_data.seed(config, num_voters=2, passwords={"autoridad": CLAVE_DEMO, "votante1": CLAVE_DEMO}, crear_eleccion=False)
+    app = create_app(config)
+    c = app.test_client()
+    assert "Aún no hay una elección creada" in c.get("/").get_data(as_text=True)
+    entrar(c, "autoridad")
+    assert "Crear una nueva elección" in c.get("/admin").get_data(as_text=True)
+    creada = post(c, "/admin/nueva", nombre="Primera", candidato_nombre=["Uno", "Dos"])
+    assert creada.status_code == 200
+    assert "Primera" in creada.get_data(as_text=True)

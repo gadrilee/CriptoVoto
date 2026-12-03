@@ -23,17 +23,23 @@ def main():
     parser.add_argument("--reset", action="store_true", help="borra data/ antes de sembrar")
     parser.add_argument("--votantes", type=int, default=8)
     parser.add_argument("--configurada", action="store_true", help="deja la elección sin abrir")
+    parser.add_argument("--con-eleccion", action="store_true", help="crea también la elección demo")
     args = parser.parse_args()
     config = load_config()
     if args.reset and config.data_dir.exists():
         shutil.rmtree(config.data_dir)
     if config.db_path.exists():
         sys.exit("ya existe %s, use --reset para empezar de cero" % config.db_path)
-    resultado = demo_data.seed(config, num_voters=args.votantes, abrir=not args.configurada)
+    resultado = demo_data.seed(
+        config, num_voters=args.votantes, abrir=not args.configurada, crear_eleccion=args.con_eleccion,
+    )
     demo_data.copy_logos(RAIZ / "src" / "evote" / "web" / "static" / "img")
     lineas = ["%s %s" % (u, c) for u, c in resultado["credentials"].items()]
     (config.data_dir / "demo_credenciales.txt").write_text("\n".join(lineas) + "\n")
-    print("elección demo creada con id %d" % resultado["election_id"])
+    if resultado["election_id"] is not None:
+        print("elección demo creada con id %d" % resultado["election_id"])
+    else:
+        print("usuarios sembrados sin elección inicial, cree una desde /admin")
     print("credenciales de demostración, usuario y contraseña:")
     print("\n".join("  " + linea for linea in lineas))
 
