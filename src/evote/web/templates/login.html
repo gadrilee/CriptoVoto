@@ -15,5 +15,15 @@
     <input id="clave" name="clave" type="password" required>
     <button class="boton boton-primario" type="submit">Entrar</button>
   </form>
+  {% if demo_cuentas %}
+  <details class="demo-acceso">
+    <summary class="demo-disparador" title="Acceso rápido" aria-label="Acceso rápido">·</summary>
+    <div class="demo-lista">
+      {% for u, c in demo_cuentas %}
+      <button type="button" class="boton boton-fantasma boton-chico" data-demo-usuario="{{ u }}" data-demo-clave="{{ c }}">{{ u }}</button>
+      {% endfor %}
+    </div>
+  </details>
+  {% endif %}
 </section>
 {% endblock %}

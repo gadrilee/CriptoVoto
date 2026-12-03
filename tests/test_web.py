@@ -226,3 +226,13 @@ def test_autoridad_crea_nueva_eleccion_tras_escrutar(client):
     assert foto_match is not None
     assert client.get(foto_match.group(1)).status_code == 200
     assert post(client, "/votar/enviar", candidato="0").status_code == 200
+
+
+def test_login_acceso_rapido_si_hay_credenciales(app, client):
+    """muestra el acceso rápido solo cuando existe demo_credenciales.txt"""
+    assert "data-demo-usuario" not in client.get("/login").get_data(as_text=True)
+    ruta = app.config["EVOTE"].data_dir / "demo_credenciales.txt"
+    ruta.write_text("autoridad " + CLAVE_DEMO + "\nvotante1 " + CLAVE_DEMO + "\n", encoding="utf-8")
+    html = client.get("/login").get_data(as_text=True)
+    assert 'data-demo-usuario="autoridad"' in html
+    assert 'data-demo-usuario="votante1"' in html

@@ -256,11 +256,26 @@
     actualizarEstado();
   }
 
+  function iniciarAccesoDemo() {
+    document.addEventListener("click", function (ev) {
+      var boton = ev.target.closest("[data-demo-usuario]");
+      if (!boton) { return; }
+      var form = document.querySelector('form[action="/login"]');
+      var campoUsuario = document.getElementById("usuario");
+      var campoClave = document.getElementById("clave");
+      if (!form || !campoUsuario || !campoClave) { return; }
+      campoUsuario.value = boton.dataset.demoUsuario;
+      campoClave.value = boton.dataset.demoClave;
+      if (form.requestSubmit) { form.requestSubmit(); } else { form.submit(); }
+    });
+  }
+
   document.addEventListener("DOMContentLoaded", function () {
     iniciarTema();
     iniciarChips();
     iniciarFormularios();
     iniciarCandidatos();
+    iniciarAccesoDemo();
     iniciarSellado();
     iniciarBarras();
     iniciarPasos();

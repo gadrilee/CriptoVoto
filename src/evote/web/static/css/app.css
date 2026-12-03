@@ -289,6 +289,13 @@ input:focus-visible, textarea:focus-visible { border-color: var(--acento); box-s
 .candidato-revision-cabecera .candidato-grande { margin: 0; }
 .barra-candidato, .celda-candidato { display: inline-flex; align-items: center; gap: .55rem; }
 
+/* acceso rápido oculto en login */
+.demo-acceso { margin-top: .8rem; text-align: right; }
+.demo-disparador { display: inline-block; list-style: none; cursor: pointer; opacity: .18; font-size: 1.2rem; line-height: 1; padding: .15rem .4rem; user-select: none; transition: opacity var(--rapido); }
+.demo-disparador::-webkit-details-marker { display: none; }
+.demo-disparador:hover, .demo-disparador:focus-visible { opacity: .75; }
+.demo-lista { display: flex; flex-wrap: wrap; gap: .4rem; justify-content: center; margin-top: .7rem; text-align: left; }
+
 @media (max-width: 760px) {
   .encabezado-interno { grid-template-columns: auto 1fr auto; }
   .logo-derecha { display: none; }
