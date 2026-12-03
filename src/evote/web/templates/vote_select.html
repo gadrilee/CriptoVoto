@@ -5,6 +5,13 @@
 <section class="seccion">
   {{ stepper(['Elegir', 'Revisar', 'Enviar'], 3 if papeleta else 0) }}
   <h1>Emitir mi voto</h1>
+  {% if not eleccion %}
+  <div class="vidrio tarjeta-centrada">
+    <span class="icono-fase">{{ icon('lock', 28) }}</span>
+    <h2>Todavía no hay una elección creada</h2>
+    <p class="muted">Espera a que la Autoridad cree y abra una elección.</p>
+  </div>
+  {% else %}
   <p class="lead">{{ eleccion.name }}</p>
 
   {% if papeleta %}
@@ -37,6 +44,7 @@
     </fieldset>
     <button class="boton boton-primario" type="submit">Continuar a la revisión</button>
   </form>
+  {% endif %}
   {% endif %}
 </section>
 {% endblock %}

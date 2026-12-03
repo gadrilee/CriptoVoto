@@ -39,7 +39,10 @@ def _indice_candidato(eleccion):
 @requires_role("votante")
 def votar():
     """paso 1, elegir candidato, o aviso si no se puede votar"""
-    eleccion, papeleta = _contexto_eleccion()
+    eleccion = g.repo.latest_election()
+    if eleccion is None:
+        return render_template("vote_select.html", eleccion=None, papeleta=None, abierta=False)
+    papeleta = g.repo.get_ballot_of_user(eleccion.id, g.user.id)
     return render_template("vote_select.html", eleccion=eleccion, papeleta=papeleta, abierta=eleccion.state == ABIERTA)
 
 
