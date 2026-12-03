@@ -17,6 +17,18 @@ from evote.config import load_config  # noqa: E402
 from evote.core import demo_data  # noqa: E402
 
 
+def _leer_credenciales(ruta):
+    """lee usuario y contraseña si ya existía demo_credenciales.txt"""
+    if not ruta.exists():
+        return {}
+    claves = {}
+    for linea in ruta.read_text(encoding="utf-8").splitlines():
+        partes = linea.strip().split(None, 1)
+        if len(partes) == 2:
+            claves[partes[0]] = partes[1]
+    return claves
+
+
 def main():
     """lee las opciones, siembra y guarda las credenciales en data/demo_credenciales.txt"""
     parser = argparse.ArgumentParser(description="siembra datos de demostración")
@@ -24,14 +36,21 @@ def main():
     parser.add_argument("--votantes", type=int, default=8)
     parser.add_argument("--configurada", action="store_true", help="deja la elección sin abrir")
     parser.add_argument("--con-eleccion", action="store_true", help="crea también la elección demo")
+    parser.add_argument("--nuevas-claves", action="store_true", help="genera contraseñas nuevas")
     args = parser.parse_args()
     config = load_config()
+    ruta_cred = config.data_dir / "demo_credenciales.txt"
+    claves_previas = {} if args.nuevas_claves else _leer_credenciales(ruta_cred)
     if args.reset and config.data_dir.exists():
         shutil.rmtree(config.data_dir)
     if config.db_path.exists():
         sys.exit("ya existe %s, use --reset para empezar de cero" % config.db_path)
     resultado = demo_data.seed(
-        config, num_voters=args.votantes, abrir=not args.configurada, crear_eleccion=args.con_eleccion,
+        config,
+        num_voters=args.votantes,
+        abrir=not args.configurada,
+        passwords=claves_previas or None,
+        crear_eleccion=args.con_eleccion,
     )
     demo_data.copy_logos(RAIZ / "src" / "evote" / "web" / "static" / "img")
     lineas = ["%s %s" % (u, c) for u, c in resultado["credentials"].items()]

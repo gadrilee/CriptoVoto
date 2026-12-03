@@ -7,9 +7,7 @@
   {% if mensaje %}<p class="alerta alerta-ok" role="status" data-toast="{{ mensaje }}">{{ mensaje }}</p>{% endif %}
   {% if error %}<p class="alerta alerta-error" role="alert" data-toast="{{ error }}">{{ error }}</p>{% endif %}
 
-  {% if not eleccion %}
-    <div class="vidrio tarjeta-centrada"><p>No hay elección. Puedes crear una abajo o ejecutar <code>python scripts/seed_demo.py</code>.</p></div>
-  {% else %}
+  {% if eleccion %}
   <div class="vidrio panel-estado">
     <p class="etiqueta">{{ eleccion.name }}</p>
     {{ stepper(['Configurada', 'Abierta', 'Cerrada', 'Escrutada'], estados.index(eleccion.state)) }}
